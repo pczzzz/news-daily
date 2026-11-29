@@ -1,6 +1,6 @@
 {
   "date": "2026-11-29",
-  "trigger": "workflow_dispatch",
+  "trigger": "schedule",
   "result": "success",
-  "run_at": "2026-11-29T01:22:02Z"
+  "run_at": "2026-11-29T09:29:09Z"
 }
