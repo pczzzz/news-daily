@@ -289,27 +289,6 @@ keywords:
       - galaxy
       - fossil
       - quantum
-    健康医疗:
-      - 疫苗
-      - 药物
-      - 癌症
-      - 医院
-      - 疫情
-      - 临床
-      - 医保
-      - 病毒
-      - 疾病
-      - vaccine
-      - drug
-      - cancer
-      - hospital
-      - outbreak
-      - FDA
-      - clinical trial
-      - virus
-      - disease
-      - patients
-      - medical
     社会民生:
       - 枪击
       - 灾害
@@ -334,68 +313,6 @@ keywords:
       - accident
       - wildfire
       - police
-    汽车出行:
-      - 特斯拉
-      - 比亚迪
-      - 电动车
-      - 自动驾驶
-      - 电池
-      - 充电
-      - 车企
-      - 销量
-      - 新能源
-      - Tesla
-      - BYD
-      - electric vehicle
-      - EV
-      - autonomous
-      - battery
-      - charging
-      - automaker
-      - vehicle
-      - SUV
-      - pickup
-    体育:
-      - 比赛
-      - 冠军
-      - 世界杯
-      - 奥运
-      - 球队
-      - 球员
-      - 联赛
-      - 决赛
-      - 转会
-      - match
-      - championship
-      - World Cup
-      - Olympic
-      - team
-      - player
-      - league
-      - final
-      - coach
-      - season
-      - playoff
-    文化娱乐:
-      - 电影
-      - 票房
-      - 剧集
-      - 游戏
-      - 音乐
-      - 演员
-      - 导演
-      - 综艺
-      - film
-      - box office
-      - series
-      - streaming
-      - music
-      - actor
-      - director
-      - Netflix
-      - Oscar
-      - album
-      - game
     教育:
       - 大学
       - 学生
@@ -645,20 +562,7 @@ sources:
     weight: 8
     lang: zh
 
-  # ========== 8. 健康医疗 ==========
-  - name: "STAT News"
-    url: "https://www.statnews.com/feed/"
-    category: "健康医疗"
-    weight: 9
-    lang: en
-
-  - name: "Nature"
-    url: "https://www.nature.com/nature.rss"
-    category: "健康医疗"
-    weight: 9
-    lang: en
-
-  # ========== 9. 社会民生 ==========
+  # ========== 8. 社会民生 ==========
   - name: "The Guardian Society"
     url: "https://www.theguardian.com/society/rss"
     category: "社会民生"
@@ -671,53 +575,14 @@ sources:
     weight: 8
     lang: zh
 
-  # ========== 10. 汽车出行 ==========
-  - name: "Electrek"
-    url: "https://electrek.co/feed/"
-    category: "汽车出行"
-    weight: 8
-    lang: en
-
-  - name: "InsideEVs"
-    url: "https://insideevs.com/rss/news/all/"
-    category: "汽车出行"
-    weight: 8
-    lang: en
-
-  # ========== 11. 体育 ==========
-  - name: "ESPN"
-    url: "https://www.espn.com/espn/rss/news"
-    category: "体育"
-    weight: 8
-    lang: en
-
-  - name: "BBC Sport"
-    url: "https://feeds.bbci.co.uk/sport/rss.xml"
-    category: "体育"
-    weight: 8
-    lang: en
-
-  # ========== 12. 文化娱乐 ==========
-  - name: "Variety"
-    url: "https://variety.com/feed/"
-    category: "文化娱乐"
-    weight: 8
-    lang: en
-
-  - name: "Polygon"
-    url: "https://www.polygon.com/rss/index.xml"
-    category: "文化娱乐"
-    weight: 7
-    lang: en
-
-  # ========== 13. 教育 ==========
+  # ========== 9. 教育 ==========
   - name: "Inside Higher Ed"
     url: "https://www.insidehighered.com/rss.xml"
     category: "教育"
     weight: 7
     lang: en
 
-  # ========== 14. 中文视角 ==========
+  # ========== 10. 中文视角 ==========
   - name: "界面新闻"
     url: "https://a.jiemian.com/index.php?m=article&a=rss"
     category: "中文视角"
