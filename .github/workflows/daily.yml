@@ -1,22 +1,25 @@
 name: 每日资讯日报
 
-# 北京时间每天 05:30 自动跑（cron 用 UTC，21:30 = 次日 05:30 北京）
-#
-# 为什么不用 23:30 UTC（北京 07:30）：
-# GitHub 的定时任务在 UTC 0 点前后是调度高峰，23:30 正好卡在高发区，
-# 实测每天延迟 30~45 分钟，遇到拥堵还会整次丢弃（11-19、11-20 各丢过一次）。
-# 21:30 UTC 队列相对空闲，延迟通常在 5 分钟以内。
-#
-# 三重保险：主时间点 + 两个补救时间点，脚本先检查当天文件是否已存在，已存在就跳过。
+# 触发策略说明
+# GitHub 免费版 schedule 在 UTC 整点前后排队拥堵，实测延迟 2~9 小时，甚至整次丢弃。
+# 因此：① 全部改用非整点（:13 / :43）以避开高峰；② 从 3 个点扩到 5 个点（3 小时内覆盖 5 次）；
+# ③ 去重逻辑由「当天文件存在就跳过」改为「6 小时内已生成才跳过」，
+#    这样即使前面的调度被延迟到下午，后续调度仍能真正产出内容而不是空跑。
 on:
   schedule:
-    - cron: "30 21 * * *"   # 北京 05:30（主）
-    - cron: "30 23 * * *"   # 北京 07:30（补救 1）
-    - cron: "30 1 * * *"    # 北京 09:30（补救 2）
-  workflow_dispatch: # 手动运行总是执行，不做去重
+    - cron: "13 21 * * *"   # 北京 05:13 主
+    - cron: "43 22 * * *"   # 北京 06:43 补 1
+    - cron: "13 0 * * *"    # 北京 08:13 补 2
+    - cron: "43 1 * * *"    # 北京 09:43 补 3
+    - cron: "13 3 * * *"    # 北京 11:13 兜底
+  workflow_dispatch:        # 手动运行总是执行，不做去重
 
 permissions:
-  contents: write         # 需要写回仓库
+  contents: write
+
+concurrency:
+  group: daily-news
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -27,35 +30,48 @@ jobs:
       - name: 检出仓库
         uses: actions/checkout@v4
 
-      - name: 检查今天是否已生成
+      - name: 检查是否需要生成
         id: guard
         run: |
           TODAY=$(date -u -d '+8 hours' +%Y-%m-%d)
+          NEED=1
           if [ "${{ github.event_name }}" = "schedule" ] && [ -f "docs/daily/$TODAY.md" ]; then
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-            echo "今天的日报已存在（$TODAY.md），跳过本次调度"
-          else
-            echo "skip=false" >> "$GITHUB_OUTPUT"
-            echo "开始生成 $TODAY 的日报"
+            LAST=$(git log -1 --format=%ct -- "docs/daily/$TODAY.md" 2>/dev/null || echo 0)
+            NOW=$(date +%s)
+            if [ -n "$LAST" ] && [ "$LAST" -gt 0 ] && [ $((NOW - LAST)) -lt 21600 ]; then
+              echo "6 小时内已生成过 $TODAY.md（$(( (NOW - LAST) / 60 )) 分钟前），跳过本次调度"
+              NEED=0
+            fi
           fi
+          echo "needed=$NEED" >> "$GITHUB_OUTPUT"
+          echo "TODAY=$TODAY" >> "$GITHUB_OUTPUT"
 
       - name: 安装 Python
-        if: steps.guard.outputs.skip != 'true'
+        if: steps.guard.outputs.needed == '1'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
 
       - name: 安装依赖
-        if: steps.guard.outputs.skip != 'true'
+        if: steps.guard.outputs.needed == '1'
         run: pip install -r requirements.txt
 
       - name: 抓取并生成日报
-        if: steps.guard.outputs.skip != 'true'
+        id: build
+        if: steps.guard.outputs.needed == '1'
+        continue-on-error: true
         run: python scripts/fetch_news.py
 
+      - name: 失败重试一次
+        if: steps.guard.outputs.needed == '1' && steps.build.outcome == 'failure'
+        run: |
+          echo "首次抓取失败，60 秒后重试"
+          sleep 60
+          python scripts/fetch_news.py
+
       - name: 提交结果
-        if: steps.guard.outputs.skip != 'true'
+        if: steps.guard.outputs.needed == '1'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -63,6 +79,23 @@ jobs:
           if git diff --staged --quiet; then
             echo "没有新内容，跳过提交"
           else
-            git commit -m "chore: 更新 $(date -u -d '+8 hours' +%Y-%m-%d) 日报"
+            git commit -m "chore: 更新 ${{ steps.guard.outputs.TODAY }} 日报"
             git push
           fi
+
+      - name: 记录运行状态
+        if: always() && steps.guard.outputs.needed == '1'
+        run: |
+          mkdir -p docs/status
+          cat > "docs/status/last-run.json" <<EOF
+          {
+            "date": "${{ steps.guard.outputs.TODAY }}",
+            "trigger": "${{ github.event_name }}",
+            "result": "${{ steps.build.outcome }}",
+            "run_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          }
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/status/last-run.json
+          git diff --staged --quiet || { git commit -m "chore: 记录运行状态"; git push; }
