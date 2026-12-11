@@ -1,0 +1,82 @@
+# ============================================================
+# 体系岗位雷达 · 配置
+# 改这里即可调整抓取范围与匹配规则，无需改代码
+# ============================================================
+
+profile:
+  name: "彭川"
+  base_city: "眉山"
+  # 通勤可接受（四川境内，距离眉山彭山 3 小时内）
+  home_cities: ["成都", "眉山", "德阳", "绵阳", "宜宾", "乐山", "南充", "自贡", "泸州", "雅安", "遂宁", "内江", "资阳", "广元", "达州", "攀枝花", "巴中", "广安", "眉山"]
+  # 行业加分
+  strong_industries: ["光伏", "新能源", "动力电池", "储能", "半导体", "电子", "新材料"]
+  # 已有能力标签（命中越多，方向匹配越高）
+  skills:
+    - "ISO9001"
+    - "ISO14001"
+    - "ISO45001"
+    - "三体系"
+    - "内审"
+    - "外审"
+    - "CCAA"
+    - "六西格玛"
+    - "体系搭建"
+    - "管理评审"
+    - "供应商审核"
+    - "客户审核"
+    - "文件控制"
+    - "8D"
+    - "APQP"
+    - "FMEA"
+  # 明确不具备 / 需要大幅补课的体系，命中降权
+  weak_systems: ["GJB", "国军标", "IATF16949", "13485", "GMP", "CMMI", "AS9100", "IRIS", "ISO22163"]
+
+fetch:
+  keyword_slug: "zhiliangtixigongchengshi"
+  keyword_label: "质量体系工程师"
+  base_url: "https://m.zhaopin.com/{city}/{keyword}/"
+  wait_ms: 5000
+  timeout_ms: 30000
+  retries: 1
+  # 城市：slug 为智联移动端城市拼音，name 为展示名，home 表示四川境内
+  cities:
+    - { slug: chengdu, name: 成都, home: true }
+    - { slug: meishan, name: 眉山, home: true }
+    - { slug: deyang, name: 德阳, home: true }
+    - { slug: mianyang, name: 绵阳, home: true }
+    - { slug: yibin, name: 宜宾, home: true }
+    - { slug: leshan, name: 乐山, home: true }
+    - { slug: nanchong, name: 南充, home: true }
+    - { slug: zigong, name: 自贡, home: true }
+    - { slug: luzhou, name: 泸州, home: true }
+    - { slug: yaan, name: 雅安, home: true }
+    - { slug: suining, name: 遂宁, home: true }
+    - { slug: neijiang, name: 内江, home: true }
+    - { slug: suzhou, name: 苏州, home: false }
+    - { slug: changzhou, name: 常州, home: false }
+    - { slug: wuxi, name: 无锡, home: false }
+    - { slug: ningbo, name: 宁波, home: false }
+    - { slug: hangzhou, name: 杭州, home: false }
+    - { slug: xian, name: 西安, home: false }
+    - { slug: hefei, name: 合肥, home: false }
+    - { slug: chuzhou, name: 滁州, home: false }
+    - { slug: yancheng, name: 盐城, home: false }
+    - { slug: jiaxing, name: 嘉兴, home: false }
+    - { slug: shanghai, name: 上海, home: false }
+    - { slug: shenzhen, name: 深圳, home: false }
+
+match:
+  # 各维度满分，合计 100
+  weights:
+    direction: 30
+    region: 25
+    experience: 15
+    industry: 15
+    salary: 15
+  # 分档阈值
+  tiers:
+    strong: 85
+    worth: 72
+  # 外地岗位薪资达到该值（K/月）额外加分，体现「薪资高可以看外地」
+  remote_salary_bonus_threshold: 15
+  remote_salary_bonus: 6

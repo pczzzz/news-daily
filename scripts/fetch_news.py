@@ -624,7 +624,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 {nav}
 <main class="main">
 <h1>每日资讯日报 · {date_str}</h1>
-<div class="meta">{generated}　共 {total} 条 · {ok}/{all} 个源正常 · 中文为逐段直译</div>
+<div class="meta">{generated}　共 {total} 条 · {ok}/{all} 个源正常 · 中文为逐段直译　·　<a href="jobs/index.html" style="color:var(--accent);text-decoration:none">岗位雷达 →</a></div>
 {body}
 </main>
 </div>

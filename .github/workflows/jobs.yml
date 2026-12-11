@@ -1,0 +1,57 @@
+name: 体系岗位雷达
+
+# 每天北京时间 06:20 抓取并生成，08:20 补一次
+on:
+  schedule:
+    - cron: "20 22 * * *"   # 北京 06:20
+    - cron: "20 0 * * *"    # 北京 08:20 补救
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: jobs-radar
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: 安装依赖
+        run: |
+          pip install -r requirements.txt
+          pip install playwright
+
+      - name: 安装 Chromium
+        run: python -m playwright install --with-deps chromium
+
+      - name: 抓取岗位
+        continue-on-error: true
+        run: python scripts/jobs_fetch.py
+
+      - name: 生成页面
+        run: python scripts/jobs_build.py
+
+      - name: 提交结果
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/jobs config/jobs.yml scripts/jobs_fetch.py scripts/jobs_build.py
+          if git diff --staged --quiet; then
+            echo "没有变化，跳过提交"
+          else
+            git commit -m "chore: 更新岗位雷达 $(TZ=Asia/Shanghai date +%Y-%m-%d)"
+            git push
+          fi
