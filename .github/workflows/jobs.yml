@@ -52,15 +52,18 @@ jobs:
         continue-on-error: true
         run: python scripts/jobs_fetch.py
 
+      - name: 抓取企业官网直招
+        continue-on-error: true
+        run: python scripts/jobs_ats.py
+
       - name: 生成页面
-        if: steps.fetch.outcome == 'success'
         run: python scripts/jobs_build.py
 
       - name: 提交结果
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/jobs config/jobs.yml scripts/jobs_fetch.py scripts/jobs_build.py
+          git add docs/jobs config/jobs.yml scripts/
           if git diff --staged --quiet; then
             echo "没有变化，跳过提交"
           else

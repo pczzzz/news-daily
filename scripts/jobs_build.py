@@ -5,6 +5,7 @@
 """
 from __future__ import annotations
 
+import html
 import json
 import re
 from datetime import date
@@ -17,10 +18,30 @@ CONFIG_PATH = ROOT / "config" / "jobs.yml"
 DATA_PATH = ROOT / "docs" / "jobs" / "data.json"
 HTML_PATH = ROOT / "docs" / "jobs" / "index.html"
 
-# 成都主城 / 远郊，用于细分通勤成本
 CD_CORE = ("武侯", "锦江", "青羊", "金牛", "成华", "高新", "天府")
 CD_FAR = ("郫都", "龙泉驿", "双流", "温江", "新都", "青白江", "蒲江", "简阳",
           "彭州", "都江堰", "崇州", "邛崃", "大邑", "金堂", "新津")
+
+# 行业归一化：命中顺序即优先级
+IND_RULES = [
+    ("新能源", ("新能源", "光伏", "太阳能", "电池", "储能", "锂电", "动力电池", "风电")),
+    ("电子半导体", ("半导体", "芯片", "集成电路", "电子", "显示", "光电", "PCB", "元器件")),
+    ("汽车零部件", ("汽车", "汽配", "整车", "车灯", "车载")),
+    ("医疗器械", ("医疗器械", "医疗", "医药", "生物")),
+    ("机械装备", ("机械", "设备", "自动化", "机器人", "装备", "精密", "模具", "机床")),
+    ("材料化工", ("材料", "化工", "冶金", "钢铁", "有色", "塑胶", "橡胶", "涂料")),
+    ("军工航天", ("航天", "航空", "军工", "船舶", "兵器", "国防")),
+]
+
+
+def norm_industry(job: dict) -> str:
+    blob = " ".join(str(job.get(k, "")) for k in ("biz_ind", "industry", "text", "company"))
+    for name, keys in IND_RULES:
+        if any(k in blob for k in keys):
+            return name
+    if any(k in blob for k in ("检测", "认证", "咨询", "服务")):
+        return "检测认证"
+    return "其他行业"
 
 
 def exp_score(exp: str) -> int:
@@ -109,7 +130,8 @@ def region_score(job, cfg) -> tuple[int, list[str]]:
 
 
 def industry_score(job, profile) -> tuple[int, list[str]]:
-    blob = (job.get("industry", "") + " " + job.get("text", "") + " " + job.get("company", ""))
+    blob = (job.get("industry", "") + " " + job.get("text", "") + " " + job.get("company", "")
+            + " " + str(job.get("biz_ind", "")))
     strong = [s for s in profile.get("strong_industries", []) if s in blob]
     if strong:
         return 15, ["行业对口：" + "、".join(strong[:2])]
@@ -140,7 +162,7 @@ def score_job(job, cfg, profile, weights) -> dict:
     if "六西格玛" in blob:
         reasons.append("明确要六西格玛")
     out = dict(job)
-    out.update({"score": score, "reasons": reasons[:4],
+    out.update({"score": score, "reasons": reasons[:4], "ind_class": norm_industry(job),
                 "dims": {"方向": d, "地区": rg, "经验": ex, "行业": ind, "薪资": sal}})
     return out
 
@@ -159,45 +181,65 @@ TEMPLATE = """<!doctype html>
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);
      font:16px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
-.wrap{max-width:1080px;margin:0 auto;padding:28px 20px 80px}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 80px}
 h1{font-size:27px;margin:0 0 6px;letter-spacing:.5px}
 h1 .dot{color:var(--accent)}
 .meta{color:var(--muted);font-size:13.5px;margin-bottom:22px}
 .meta a{color:var(--accent);text-decoration:none}
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 26px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 20px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .stat b{display:block;font-size:25px;line-height:1.2}
 .stat span{font-size:12.5px;color:var(--muted)}
 .stat.s1 b{color:var(--accent)} .stat.s2 b{color:var(--mid)} .stat.s3 b{color:var(--muted)}
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.filterbox{background:var(--card);border:1px solid var(--line);border-radius:12px;
+           padding:14px 16px 6px;margin-bottom:24px}
+.frow{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.flabel{font-size:12.5px;color:var(--muted);flex:0 0 44px;padding-top:6px}
 .chip{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;
-      padding:6px 14px;font-size:13.5px;cursor:pointer;transition:.15s}
+      padding:5px 12px;font-size:13px;cursor:pointer;transition:.15s;margin-bottom:4px}
 .chip:hover{border-color:var(--accent)}
 .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
-h2{font-size:18px;margin:32px 0 14px;padding-left:11px;border-left:4px solid var(--accent);
+.chip i{font-style:normal;opacity:.65;margin-left:4px;font-size:12px}
+.search{flex:1;min-width:180px;border:1px solid var(--line);background:var(--card);color:var(--fg);
+        border-radius:8px;padding:7px 11px;font-size:13.5px;outline:none}
+.search:focus{border-color:var(--accent)}
+h2{font-size:18px;margin:30px 0 14px;padding-left:11px;border-left:4px solid var(--accent);
    display:flex;align-items:center;gap:10px}
 h2 .h2cnt{font-size:12px;font-weight:500;color:var(--muted);background:var(--soft);
           padding:2px 9px;border-radius:999px;border:1px solid var(--line)}
 .job{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;
-     margin-bottom:12px;display:flex;gap:16px;transition:.15s}
+     margin-bottom:12px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);
+     gap:0 20px;transition:.15s}
 .job:hover{border-color:var(--accent);box-shadow:0 2px 14px rgba(194,65,12,.07)}
-.job .body{flex:1;min-width:0}
-.job .t{font-size:17px;font-weight:700;color:var(--fg);text-decoration:none;line-height:1.45}
-.job .t:hover{color:var(--accent)}
-.job .t .new{font-size:11px;font-weight:600;color:#fff;background:var(--accent);
-             border-radius:4px;padding:1px 5px;margin-left:7px;vertical-align:2px}
-.job .co{color:var(--muted);font-size:13.5px;margin-top:4px}
-.job .pay{color:var(--accent);font-weight:700;font-size:15px;white-space:nowrap;margin-left:6px}
-.job .tags{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
-.job .tag{font-size:12px;color:var(--muted);background:var(--soft);border-radius:5px;padding:2px 8px}
-.job .why{margin-top:9px;font-size:13px;color:var(--good)}
-.job .why span{display:inline-block;margin-right:10px;white-space:nowrap}
-.ring{flex:0 0 62px;width:62px;height:62px;border-radius:50%;display:flex;align-items:center;
-      justify-content:center;font-weight:700;font-size:17px;color:var(--accent);
+.colL{display:flex;gap:14px;min-width:0}
+.ring{flex:0 0 58px;width:58px;height:58px;border-radius:50%;display:flex;align-items:center;
+      justify-content:center;font-weight:700;font-size:16px;color:var(--accent);
       background:conic-gradient(var(--accent) calc(var(--p) * 1%), var(--soft) 0);position:relative}
 .ring i{position:absolute;inset:5px;background:var(--card);border-radius:50%;display:flex;
         align-items:center;justify-content:center;font-style:normal}
-.warn{background:var(--accent-soft);border:1px solid var(--accent);color:var(--accent);border-radius:10px;padding:10px 14px;font-size:13.5px;margin:-8px 0 20px}
+.lbody{min-width:0;flex:1}
+.t{font-size:16.5px;font-weight:700;color:var(--fg);text-decoration:none;line-height:1.45;display:inline-block}
+.t:hover{color:var(--accent)}
+.t .new{font-size:11px;font-weight:600;color:#fff;background:var(--accent);
+        border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px}
+.co{color:var(--muted);font-size:13px;margin-top:3px}
+.pay{color:var(--accent);font-weight:700;font-size:14.5px;margin-left:6px;white-space:nowrap}
+.tags{margin-top:7px;display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:11.5px;color:var(--muted);background:var(--soft);border-radius:5px;padding:2px 7px}
+.tag.ind{color:var(--accent);background:var(--accent-soft)}
+.tag.src{color:var(--good);border:1px solid var(--good);background:transparent}
+.why{margin-top:7px;font-size:12.5px;color:var(--good);line-height:1.6}
+.why span{display:inline-block;margin-right:9px}
+.colR{border-left:1px solid var(--line);padding-left:20px;min-width:0}
+.addr{font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.addr b{color:var(--fg);font-weight:600}
+.block{margin-bottom:6px}
+.block .k{font-size:12px;font-weight:600;color:var(--accent);letter-spacing:.3px}
+.txt{white-space:pre-line;font-size:12.8px;color:var(--muted);line-height:1.7;
+     display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.txt.open{-webkit-line-clamp:unset;display:block}
+.more{border:0;background:none;color:var(--accent);font-size:12.5px;cursor:pointer;padding:2px 0}
+.nodetail{font-size:12.5px;color:var(--muted)}
 .empty{color:var(--muted);font-size:14px;padding:20px 0}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;
        margin-top:34px;font-size:14px;color:var(--muted);line-height:1.8}
@@ -207,17 +249,17 @@ h2 .h2cnt{font-size:12px;font-weight:500;color:var(--muted);background:var(--sof
 .quick a{font-size:13px;text-decoration:none;border:1px solid var(--line);border-radius:8px;
          padding:7px 12px;color:var(--fg)}
 .quick a:hover{border-color:var(--accent);color:var(--accent)}
-@media (max-width:720px){
+@media (max-width:860px){
   .cards{grid-template-columns:repeat(2,1fr)}
-  .job{flex-direction:column-reverse;gap:10px}
-  .ring{width:52px;height:52px;flex-basis:52px;font-size:15px}
+  .job{grid-template-columns:1fr}
+  .colR{border-left:0;border-top:1px solid var(--line);padding-left:0;padding-top:12px;margin-top:12px}
 }
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>体系岗位雷达<span class="dot">.</span></h1>
-  <div class="meta">更新于 __UPDATED__　·　抓取 __OKC__ 个城市（失败 __FAILC__）·　在库 __TOTAL__ 条
+  <div class="meta">更新于 __UPDATED__　·　覆盖 __OKC__ 个城市 · __OKC2__ 个数据源　·　在库 __TOTAL__ 条
     　·　<a href="../index.html">← 回资讯日报</a></div>
 
   __WARN__
@@ -229,11 +271,13 @@ h2 .h2cnt{font-size:12px;font-weight:500;color:var(--muted);background:var(--sof
     <div class="stat"><b>__N_HOME__</b><span>四川境内</span></div>
   </div>
 
-  <div class="filters">
-    <button class="chip on" data-f="all">全部</button>
-    <button class="chip" data-f="home">只看四川</button>
-    <button class="chip" data-f="remote">外地（高薪）</button>
-    <button class="chip" data-f="new">今日新增</button>
+  <div class="filterbox">
+    <div class="frow"><span class="flabel">地区</span>__REGION_CHIPS__</div>
+    <div class="frow"><span class="flabel">行业</span>__IND_CHIPS__</div>
+    <div class="frow"><span class="flabel">搜索</span>
+      <input class="search" id="q" placeholder="输入公司、岗位关键词，如 通威、体系、眉山">
+      <button class="chip" id="reset" style="margin-left:auto">重置</button>
+    </div>
   </div>
 
   <div id="list">__BODY__</div>
@@ -243,7 +287,7 @@ h2 .h2cnt{font-size:12px;font-weight:500;color:var(--muted);background:var(--sof
     匹配分按你的画像算：三体系（9001/14001/45001）+ CCAA 审核员 + 六西格玛绿带 + 3 年体系全流程 + 眉山出发的通勤半径。
     方向权重最高，其次地区、经验、行业、薪资；带「GJB / IATF16949 / 13485 / GMP」的岗位会扣分，因为这些体系你目前没有实操积累，面试容易被问穿。<br><br>
     <b>数据说明</b><br>
-    岗位来自智联招聘移动端公开职位页，每天北京时间 06:20 自动刷新，只做整理与打分，点击标题直达原始职位页。
+    岗位来自智联招聘移动端公开职位页，每天北京时间 06:20 自动刷新；工作地址、岗位职责、任职要求逐条进详情页抓取，只做整理与打分。
     「N 天未见」表示该岗位已连续 N 次抓取没有出现，可能已下架。<br><br>
     <b>自己再搜一轮</b>
     <div class="quick">
@@ -255,27 +299,82 @@ h2 .h2cnt{font-size:12px;font-weight:500;color:var(--muted);background:var(--sof
   </div>
 </div>
 <script>
-document.querySelectorAll('.chip').forEach(function(c){
-  c.addEventListener('click', function(){
-    document.querySelectorAll('.chip').forEach(function(x){x.classList.remove('on');});
-    c.classList.add('on');
-    var f=c.dataset.f;
-    document.querySelectorAll('.job').forEach(function(j){
-      var show = f==='all' || (f==='home'&&j.dataset.home==='1') ||
-                 (f==='remote'&&j.dataset.home==='0') || (f==='new'&&j.dataset.new==='1');
-      j.style.display = show ? '' : 'none';
-    });
-    document.querySelectorAll('h2[data-group]').forEach(function(h){
-      var n=0, el=h.nextElementSibling;
-      while(el && el.classList.contains('job')){ if(el.style.display!=='none') n++; el=el.nextElementSibling; }
-      h.style.display = n? '' : 'none';
-    });
+var state = { region: 'all', ind: 'all', q: '' };
+function visible(j) {
+  var r = state.region, i = state.ind, q = state.q;
+  if (r !== 'all') {
+    if (r === '四川') { if (j.dataset.home !== '1') return false; }
+    else if (r === '外地') { if (j.dataset.home !== '0') return false; }
+    else if (j.dataset.city !== r) return false;
+  }
+  if (i !== 'all' && j.dataset.ind !== i) return false;
+  if (q) {
+    var t = (j.dataset.hay || '').toLowerCase();
+    if (t.indexOf(q) < 0) return false;
+  }
+  return true;
+}
+function apply() {
+  var n = 0;
+  document.querySelectorAll('.job').forEach(function (j) {
+    var ok = visible(j);
+    j.style.display = ok ? '' : 'none';
+    if (ok) n++;
   });
+  document.querySelectorAll('h2[data-group]').forEach(function (h) {
+    var c = 0, el = h.nextElementSibling;
+    while (el && el.classList.contains('job')) { if (el.style.display !== 'none') c++; el = el.nextElementSibling; }
+    var badge = h.querySelector('.h2cnt');
+    if (badge) badge.textContent = c + ' 条';
+    h.style.display = c ? '' : 'none';
+  });
+  var tip = document.getElementById('cnt');
+  if (tip) tip.textContent = n;
+}
+document.querySelectorAll('.chip[data-region]').forEach(function (c) {
+  c.addEventListener('click', function () {
+    document.querySelectorAll('.chip[data-region]').forEach(function (x) { x.classList.remove('on'); });
+    c.classList.add('on'); state.region = c.dataset.region; apply();
+  });
+});
+document.querySelectorAll('.chip[data-ind]').forEach(function (c) {
+  c.addEventListener('click', function () {
+    document.querySelectorAll('.chip[data-ind]').forEach(function (x) { x.classList.remove('on'); });
+    c.classList.add('on'); state.ind = c.dataset.ind; apply();
+  });
+});
+var q = document.getElementById('q');
+if (q) q.addEventListener('input', function () { state.q = this.value.trim(); apply(); });
+var rs = document.getElementById('reset');
+if (rs) rs.addEventListener('click', function () {
+  state = { region: 'all', ind: 'all', q: '' };
+  if (q) q.value = '';
+  document.querySelectorAll('.chip').forEach(function (x) { x.classList.remove('on'); });
+  document.querySelectorAll('.chip[data-region="all"], .chip[data-ind="all"]').forEach(function (x) { x.classList.add('on'); });
+  apply();
+});
+document.addEventListener('click', function (e) {
+  if (e.target.classList.contains('more')) {
+    var box = e.target.parentNode.querySelector('.txt');
+    var open = box.classList.toggle('open');
+    e.target.textContent = open ? '收起' : '展开全文';
+  }
 });
 </script>
 </body>
 </html>
 """
+
+
+def esc(s) -> str:
+    return html.escape(str(s or ""))
+
+
+def chips(rows, key, label_all, attr, total, state_all="all"):
+    out = [f'<button class="chip on" data-{attr}="{state_all}">{label_all}<i>{total}</i></button>']
+    for name, n in rows:
+        out.append(f'<button class="chip" data-{attr}="{esc(name)}">{esc(name)}<i>{n}</i></button>')
+    return "".join(out)
 
 
 def render(jobs, meta, tiers) -> str:
@@ -287,6 +386,26 @@ def render(jobs, meta, tiers) -> str:
         ("watch", f"观望（&lt;{t2} 分）", [j for j in jobs if j["score"] < t2]),
     ]
     today = meta.get("updated_date", "")
+
+    # 地区 chips：四川城市按数量，外地合并
+    home_cities = {}
+    remote_n = 0
+    for j in jobs:
+        if j.get("home"):
+            home_cities[j["city"]] = home_cities.get(j["city"], 0) + 1
+        else:
+            remote_n += 1
+    region_rows = [(c, n) for c, n in sorted(home_cities.items(), key=lambda t: -t[1])]
+    if remote_n:
+        region_rows.append(("外地", remote_n))
+    region_html = chips(region_rows, "city", "全部", "region", len(jobs))
+
+    ind_count = {}
+    for j in jobs:
+        ind_count[j["ind_class"]] = ind_count.get(j["ind_class"], 0) + 1
+    ind_rows = [(k, v) for k, v in sorted(ind_count.items(), key=lambda t: -t[1]) if v >= 2]
+    ind_html = chips(ind_rows, "ind", "全部", "ind", len(jobs))
+
     blocks = []
     for gid, title, rows in groups:
         if not rows:
@@ -297,39 +416,69 @@ def render(jobs, meta, tiers) -> str:
         for j in rows:
             is_new = j.get("first_seen") == today
             missing = int(j.get("missing_days", 0))
-            tags = [t for t in j.get("tags", []) if t][:4]
+            tags = [t for t in j.get("tags", []) if t][:3]
             if j.get("exp"):
                 tags.insert(0, j["exp"])
             if j.get("edu"):
                 tags.insert(1, j["edu"])
             if missing >= 2:
                 tags.append(f"{missing} 天未见")
-            tag_html = "".join(f'<span class="tag">{t}</span>' for t in tags)
-            why_html = "".join(f"<span>· {r}</span>" for r in j.get("reasons", [])[:3])
+            if j.get("biz_ind"):
+                tags.append(str(j["biz_ind"])[:14])
+            tag_html = "".join(f'<span class="tag">{esc(t)}</span>' for t in tags[:6])
+            ind_tag = f'<span class="tag ind">{esc(j["ind_class"])}</span>'
+            src = j.get("source") or "智联"
+            src_tag = '' if src == "智联" else f'<span class="tag src">{esc(src)}官网</span>'
+            why_html = "".join(f"<span>· {esc(r)}</span>" for r in j.get("reasons", [])[:2])
             new_badge = '<span class="new">新</span>' if is_new else ""
+            addr = j.get("addr_full") or j.get("addr") or j.get("city", "")
+            duty = j.get("duty") or ""
+            req = j.get("req") or ""
+            right = [f'<div class="addr"><b>工作地址</b>　{esc(addr)}</div>']
+            if duty:
+                right.append('<div class="block"><div class="k">岗位职责</div>'
+                             f'<div class="txt">{esc(duty)}</div></div>')
+            if req:
+                right.append('<div class="block"><div class="k">任职要求</div>'
+                             f'<div class="txt">{esc(req)}</div></div>')
+            if duty or req:
+                right.append('<button class="more">展开全文</button>')
+            if not duty and not req:
+                right.append('<div class="nodetail">暂无详细描述，点标题看原页面</div>')
+            hay = (j.get("title", "") + " " + j.get("company", "") + " " + j.get("city", "")
+                   + " " + j.get("ind_class", "") + " " + duty[:120] + " " + req[:120])
             blocks.append(
-                f'<div class="job" data-home="{1 if j.get("home") else 0}"'
-                f' data-new="{1 if is_new else 0}">'
-                f'<div class="ring" style="--p:{j["score"]}"><i>{j["score"]}</i></div>'
-                f'<div class="body">'
-                f'<a class="t" href="{j["url"]}" target="_blank" rel="noopener">{j["title"]}{new_badge}</a>'
-                f'<div class="co">{j["company"]} · {j["addr"] or j["city"]}'
-                f'<span class="pay">{j.get("salary") or "面议"}</span></div>'
-                f'<div class="tags">{tag_html}</div>'
+                f'<div class="job" data-home="{1 if j.get("home") else 0}" data-new="{1 if is_new else 0}"'
+                f' data-city="{esc(j.get("city", ""))}" data-ind="{esc(j["ind_class"])}"'
+                f' data-hay="{esc(hay)}">'
+                f'<div class="colL"><div class="ring" style="--p:{j["score"]}"><i>{j["score"]}</i></div>'
+                f'<div class="lbody">'
+                f'<a class="t" href="{esc(j.get("url", ""))}" target="_blank" rel="noopener">{esc(j["title"])}{new_badge}</a>'
+                f'<div class="co">{esc(j.get("company", ""))} · {esc(j.get("addr") or j.get("city", ""))}'
+                f'<span class="pay">{esc(j.get("salary") or "面议")}</span></div>'
+                f'<div class="tags">{ind_tag}{src_tag}{tag_html}</div>'
                 f'<div class="why">{why_html}</div>'
                 f'</div></div>'
+                f'<div class="colR">{"".join(right)}</div>'
+                f'</div>'
             )
-    body = "\n".join(blocks) or '<div class="empty">今天没有抓到岗位，可能是数据源临时不可用，稍后会重试。</div>'
+    body = "\n".join(blocks) or '<div class="empty">没有符合条件的岗位，换个筛选试试。</div>'
     n_home = sum(1 for j in jobs if j.get("home"))
+
     warn = ""
     if meta.get("last_attempt_failed"):
-        warn = ('<div class="warn">最近一次自动抓取没拿到数据（' + str(meta.get("last_attempt", ""))
-                + '），以下是 ' + str(meta.get("updated", "")) + ' 的存量岗位，下次会自动重试。</div>')
+        warn = ('<div class="warn" style="background:var(--accent-soft);border:1px solid var(--accent);'
+                'color:var(--accent);border-radius:10px;padding:10px 14px;font-size:13.5px;margin:-8px 0 20px">'
+                '最近一次自动抓取没拿到数据（' + esc(meta.get("last_attempt", "")) + '），以下是 '
+                + esc(meta.get("updated", "")) + ' 的存量岗位，下次会自动重试。</div>')
+
     return (TEMPLATE
             .replace("__WARN__", warn)
-            .replace("__UPDATED__", meta.get("updated", ""))
+            .replace("__REGION_CHIPS__", region_html)
+            .replace("__IND_CHIPS__", ind_html)
+            .replace("__UPDATED__", esc(meta.get("updated", "")))
             .replace("__OKC__", str(meta.get("cities_ok", 0)))
-            .replace("__FAILC__", str(meta.get("cities_fail", 0)))
+            .replace("__OKC2__", str(meta.get("sources", 1)))
             .replace("__TOTAL__", str(len(jobs)))
             .replace("__N_STRONG__", str(len(groups[0][2])))
             .replace("__N_WORTH__", str(len(groups[1][2])))
@@ -361,13 +510,15 @@ def main() -> int:
         "updated_date": data.get("updated_date", date.today().isoformat()),
         "cities_ok": stats.get("cities_ok", 0),
         "cities_fail": stats.get("cities_fail", 0),
+        "sources": data.get("sources", 1),
         "last_attempt_failed": bool(data.get("last_attempt_failed")),
         "last_attempt": data.get("last_attempt", ""),
     }
-    html = render(jobs, meta, tiers)
+    html_txt = render(jobs, meta, tiers)
     HTML_PATH.parent.mkdir(parents=True, exist_ok=True)
-    HTML_PATH.write_text(html, encoding="utf-8")
-    print(f"页面已生成：{HTML_PATH}（{len(jobs)} 条岗位）")
+    HTML_PATH.write_text(html_txt, encoding="utf-8")
+    has_detail = sum(1 for j in jobs if j.get("duty"))
+    print(f"页面已生成：{HTML_PATH}（{len(jobs)} 条岗位，{has_detail} 条含详情）")
     return 0
 
 

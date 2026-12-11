@@ -80,3 +80,16 @@ match:
   # 外地岗位薪资达到该值（K/月）额外加分，体现「薪资高可以看外地」
   remote_salary_bonus_threshold: 15
   remote_salary_bonus: 6
+
+# 企业官网直招（北森招聘门户，接口公开可读）
+# 想加公司时，把招聘页域名前缀填到 host，例如 https://xxx.zhiye.com/ 就写 xxx
+ats:
+  sites:
+    - name: 通威
+      host: tongwei
+    - name: 京东方
+      host: boe
+    - name: 爱旭
+      host: aikosolar
+    - name: 东方日升
+      host: risen
