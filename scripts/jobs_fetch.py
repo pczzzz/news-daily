@@ -137,7 +137,8 @@ def main() -> int:
                     if cards:
                         break
                 except Exception as e:  # noqa: BLE001
-                    print(f"  {c['name']} 第{attempt + 1}次失败：{type(e).__name__}")
+                    msg = str(e).split(chr(10))[0][:70]
+                    print(f"  {c['name']} 第{attempt + 1}次失败：{msg}")
             if not cards:
                 fail_cities.append(c["name"])
                 continue
