@@ -80,16 +80,29 @@
     .mask.show { display:block; position:fixed; inset:0; background:rgba(0,0,0,.38); z-index:70; }
     h1 { font-size:22px; }
   }
+.switchbar{position:fixed;top:14px;right:18px;z-index:90;display:flex;gap:4px;
+  background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;
+  box-shadow:0 8px 26px rgba(0,0,0,.10)}
+.switchbar a{display:flex;align-items:center;gap:7px;padding:9px 17px;border-radius:999px;
+  text-decoration:none;color:var(--muted);font-size:14.5px;font-weight:600;transition:.16s;white-space:nowrap}
+.switchbar a svg{width:19px;height:19px;flex:0 0 19px}
+.switchbar a:hover{color:var(--fg);background:var(--soft)}
+.switchbar a.cur{background:var(--accent);color:#fff;box-shadow:0 3px 12px rgba(29,78,216,.28)}
+@media (max-width:640px){.switchbar{top:auto;bottom:16px;right:50%;transform:translateX(50%);z-index:95}}
 </style>
 </head>
 <body>
+<div class="switchbar">
+  <a class="cur" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13a2 2 0 0 1 2 2v12H6a2 2 0 0 1-2-2V5z"/><path d="M19 9h1a1 1 0 0 1 1 1v7a2 2 0 0 1-2 2"/><path d="M8 9h6M8 13h6M8 17h4"/></svg>资讯日报</a>
+  <a href="jobs/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/></svg>岗位雷达</a>
+</div>
 <button class="nav-toggle" id="navToggle">☰ 板块导航</button>
 <div class="mask" id="mask"></div>
 <div class="layout">
 <aside class="sidebar" id="sidebar"><div class="sb-title">板块导航</div><a href="#国际硬新闻"><span>国际硬新闻</span><span class="cnt">6</span></a><a href="#深度政论"><span>深度政论</span><span class="cnt">4</span></a><a href="#中国与亚太"><span>中国与亚太</span><span class="cnt">5</span></a><a href="#财经宏观"><span>财经宏观</span><span class="cnt">5</span></a><a href="#商业与公司"><span>商业与公司</span><span class="cnt">3</span></a><a href="#科技新闻"><span>科技新闻</span><span class="cnt">6</span></a><a href="#外媒报道的中国"><span>外媒报道的中国</span><span class="cnt">6</span></a><a href="#教育"><span>教育</span><span class="cnt">3</span></a><a href="#中文视角"><span>中文视角</span><span class="cnt">5</span></a></aside>
 <main class="main">
 <h1>每日资讯日报 · 2026-12-11</h1>
-<div class="meta">2026-12-10 18:00　共 43 条 · 36/40 个源正常 · 中文为逐段直译　·　<a href="jobs/index.html" style="color:var(--accent);text-decoration:none">岗位雷达 →</a></div>
+<div class="meta">2026-12-10 18:00　共 43 条 · 36/40 个源正常 · 中文为逐段直译</div>
 <h2 id="国际硬新闻">国际硬新闻<span class="h2cnt">6 条</span></h2>
 <div class="item"><a class="title" href="https://www.france24.com/en/video/20261210-artificial-intelligence-world-entering-new-age-of-warfare-says-macron" target="_blank" rel="noopener">马克龙表示，人工智能：世界进入战争“新时代”</a><div class="orig">Artificial Intelligence: World entering ‘new age’ of warfare, says Macron</div><div class="sub">France 24 · 12-10 16:12 · <span class="score">88</span></div><div class="sum">法国总统埃马纽埃尔·马克龙周四在巴黎军事学院军官培训学校发表讲话时警告说，人工智能和其他技术进步正在“改变战争艺术”，法国必须不断发展才能跟上。</div><div class="sub">（原文抓取失败：HTTPError，<a class="src" href="https://www.france24.com/en/video/20261210-artificial-intelligence-world-entering-new-age-of-warfare-says-macron" target="_blank">手动打开原文</a>）</div><a class="src" href="https://www.france24.com/en/video/20261210-artificial-intelligence-world-entering-new-age-of-warfare-says-macron" target="_blank" rel="noopener">阅读原文 →</a></div>
 <div class="item"><a class="title" href="https://www.france24.com/en/europe/20261210-putin-declines-to-give-timeline-to-end-ukraine-war-at-annual-end-of-year-news-conference" target="_blank" rel="noopener">普京拒绝在年度年终新闻发布会上给出结束乌克兰战争的时间表</a><div class="orig">Putin declines to give timeline to end Ukraine war at annual end-of-year news conference</div><div class="sub">France 24 · 12-10 16:11 · <span class="score">88</span></div><div class="sum">俄罗斯总统弗拉基米尔·普京在周四的年度马拉松新闻发布会上拒绝给出结束乌克兰战争的时间表。当记者问及冲突结束时，他详细谈到了失败的谈判，并提到莫斯科的最终目标是夺取整个美国……</div><div class="sub">（原文抓取失败：HTTPError，<a class="src" href="https://www.france24.com/en/europe/20261210-putin-declines-to-give-timeline-to-end-ukraine-war-at-annual-end-of-year-news-conference" target="_blank">手动打开原文</a>）</div><a class="src" href="https://www.france24.com/en/europe/20261210-putin-declines-to-give-timeline-to-end-ukraine-war-at-annual-end-of-year-news-conference" target="_blank" rel="noopener">阅读原文 →</a></div>

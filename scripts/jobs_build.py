@@ -249,6 +249,27 @@ h2 .h2cnt{font-size:12px;font-weight:500;color:var(--muted);background:var(--sof
 .quick a{font-size:13px;text-decoration:none;border:1px solid var(--line);border-radius:8px;
          padding:7px 12px;color:var(--fg)}
 .quick a:hover{border-color:var(--accent);color:var(--accent)}
+.switchbar{position:fixed;top:14px;right:18px;z-index:90;display:flex;gap:4px;
+  background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;
+  box-shadow:0 8px 26px rgba(0,0,0,.10)}
+.switchbar a{display:flex;align-items:center;gap:7px;padding:9px 17px;border-radius:999px;
+  text-decoration:none;color:var(--muted);font-size:14.5px;font-weight:600;transition:.16s;white-space:nowrap}
+.switchbar a svg{width:19px;height:19px;flex:0 0 19px}
+.switchbar a:hover{color:var(--fg);background:var(--soft)}
+.switchbar a.cur{background:var(--accent);color:#fff;box-shadow:0 3px 12px rgba(194,65,12,.28)}
+.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 18px}
+.btn-refresh{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--accent);
+  background:var(--accent);color:#fff;border-radius:999px;padding:10px 20px;font-size:14px;
+  font-weight:600;cursor:pointer;font-family:inherit;transition:.16s;
+  box-shadow:0 4px 14px rgba(194,65,12,.24)}
+.btn-refresh:hover{filter:brightness(1.06)}
+.btn-refresh:active{transform:translateY(1px)}
+.btn-refresh svg{width:17px;height:17px}
+.btn-refresh.loading svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hint{font-size:13px;color:var(--muted)}
+.hint a{color:var(--accent)}
+@media (max-width:640px){.switchbar{top:auto;bottom:14px;right:50%;transform:translateX(50%)}}
 @media (max-width:860px){
   .cards{grid-template-columns:repeat(2,1fr)}
   .job{grid-template-columns:1fr}
@@ -257,11 +278,20 @@ h2 .h2cnt{font-size:12px;font-weight:500;color:var(--muted);background:var(--sof
 </style>
 </head>
 <body>
+<div class="switchbar">
+  <a href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13a2 2 0 0 1 2 2v12H6a2 2 0 0 1-2-2V5z"/><path d="M19 9h1a1 1 0 0 1 1 1v7a2 2 0 0 1-2 2"/><path d="M8 9h6M8 13h6M8 17h4"/></svg>资讯日报</a>
+  <a class="cur" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/></svg>岗位雷达</a>
+</div>
+
 <div class="wrap">
   <h1>体系岗位雷达<span class="dot">.</span></h1>
   <div class="meta">更新于 __UPDATED__　·　覆盖 __OKC__ 个城市 · __OKC2__ 个数据源　·　在库 __TOTAL__ 条
-    　·　<a href="../index.html">← 回资讯日报</a></div>
+    </div>
 
+  <div class="actions">
+    <button class="btn-refresh" id="refreshBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3.2-6.9"/><path d="M21 3v6h-6"/></svg>刷新数据</button>
+    <span class="hint" id="refreshHint">数据更新于 __UPDATED__　·　云端每天 06:20 自动跑一次，官网岗位会自动进库</span>
+  </div>
   __WARN__
 
   <div class="cards">
@@ -352,6 +382,14 @@ if (rs) rs.addEventListener('click', function () {
   document.querySelectorAll('.chip').forEach(function (x) { x.classList.remove('on'); });
   document.querySelectorAll('.chip[data-region="all"], .chip[data-ind="all"]').forEach(function (x) { x.classList.add('on'); });
   apply();
+});
+var rb = document.getElementById('refreshBtn');
+if (rb) rb.addEventListener('click', function () {
+  window.open('https://github.com/pczzzz/news-daily/actions/workflows/jobs.yml', '_blank');
+  rb.classList.add('loading');
+  var h = document.getElementById('refreshHint');
+  h.innerHTML = '已打开更新入口：点右侧 <b>Run workflow</b>，等它跑完（约 3 分钟）本页会自动刷新。';
+  setTimeout(function () { location.reload(); }, 200000);
 });
 document.addEventListener('click', function (e) {
   if (e.target.classList.contains('more')) {

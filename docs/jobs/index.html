@@ -80,6 +80,27 @@ h2 .h2cnt{font-size:12px;font-weight:500;color:var(--muted);background:var(--sof
 .quick a{font-size:13px;text-decoration:none;border:1px solid var(--line);border-radius:8px;
          padding:7px 12px;color:var(--fg)}
 .quick a:hover{border-color:var(--accent);color:var(--accent)}
+.switchbar{position:fixed;top:14px;right:18px;z-index:90;display:flex;gap:4px;
+  background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;
+  box-shadow:0 8px 26px rgba(0,0,0,.10)}
+.switchbar a{display:flex;align-items:center;gap:7px;padding:9px 17px;border-radius:999px;
+  text-decoration:none;color:var(--muted);font-size:14.5px;font-weight:600;transition:.16s;white-space:nowrap}
+.switchbar a svg{width:19px;height:19px;flex:0 0 19px}
+.switchbar a:hover{color:var(--fg);background:var(--soft)}
+.switchbar a.cur{background:var(--accent);color:#fff;box-shadow:0 3px 12px rgba(194,65,12,.28)}
+.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 18px}
+.btn-refresh{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--accent);
+  background:var(--accent);color:#fff;border-radius:999px;padding:10px 20px;font-size:14px;
+  font-weight:600;cursor:pointer;font-family:inherit;transition:.16s;
+  box-shadow:0 4px 14px rgba(194,65,12,.24)}
+.btn-refresh:hover{filter:brightness(1.06)}
+.btn-refresh:active{transform:translateY(1px)}
+.btn-refresh svg{width:17px;height:17px}
+.btn-refresh.loading svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hint{font-size:13px;color:var(--muted)}
+.hint a{color:var(--accent)}
+@media (max-width:640px){.switchbar{top:auto;bottom:14px;right:50%;transform:translateX(50%)}}
 @media (max-width:860px){
   .cards{grid-template-columns:repeat(2,1fr)}
   .job{grid-template-columns:1fr}
@@ -88,11 +109,20 @@ h2 .h2cnt{font-size:12px;font-weight:500;color:var(--muted);background:var(--sof
 </style>
 </head>
 <body>
+<div class="switchbar">
+  <a href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13a2 2 0 0 1 2 2v12H6a2 2 0 0 1-2-2V5z"/><path d="M19 9h1a1 1 0 0 1 1 1v7a2 2 0 0 1-2 2"/><path d="M8 9h6M8 13h6M8 17h4"/></svg>资讯日报</a>
+  <a class="cur" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/></svg>岗位雷达</a>
+</div>
+
 <div class="wrap">
   <h1>体系岗位雷达<span class="dot">.</span></h1>
   <div class="meta">更新于 2026-12-11 15:07　·　覆盖 24 个城市 · 2 个数据源　·　在库 370 条
-    　·　<a href="../index.html">← 回资讯日报</a></div>
+    </div>
 
+  <div class="actions">
+    <button class="btn-refresh" id="refreshBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3.2-6.9"/><path d="M21 3v6h-6"/></svg>刷新数据</button>
+    <span class="hint" id="refreshHint">数据更新于 2026-12-11 15:07　·　云端每天 06:20 自动跑一次，官网岗位会自动进库</span>
+  </div>
   
 
   <div class="cards">
@@ -1090,51 +1120,51 @@ ISO22000，HACCP
 <div class="job" data-home="0" data-new="1" data-city="深圳" data-ind="医疗器械" data-hay="体系QA 沈阳三生制药有限责任公司 深圳 医疗器械  "><div class="colL"><div class="ring" style="--p:62"><i>62</i></div><div class="lbody"><a class="t" href="https://m.zhaopin.com/jobs/CC131932960J40855951112.htm" target="_blank" rel="noopener">体系QA<span class="new">新</span></a><div class="co">沈阳三生制药有限责任公司 · 深圳 龙岗<span class="pay">7000-10000元</span></div><div class="tags"><span class="tag ind">医疗器械</span><span class="tag">1-3年</span><span class="tag">本科</span></div><div class="why"><span>· 体系岗，方向对口</span><span>· 深圳，外地</span></div></div></div><div class="colR"><div class="addr"><b>工作地址</b>　深圳 龙岗</div><div class="nodetail">暂无详细描述，点标题看原页面</div></div></div>
 <div class="job" data-home="0" data-new="1" data-city="苏州" data-ind="军工航天" data-hay="体系专员 浙能船舶重工(苏州)有限公司 苏州 军工航天 1、根据年度公司安全管理制度修订计划，进行公司安全生产、消防、交通管理制度，组织编制修订、完善事故应急救援预案、风险辨识分级管控清单，监督各级人员安全责任制的落实； 2、监督和检查现场安全环境工作的质量和进度，及时发现和解决问题； 3、协助 "><div class="colL"><div class="ring" style="--p:62"><i>62</i></div><div class="lbody"><a class="t" href="https://m.zhaopin.com/jobs/CCL1491537880J40894489201.htm" target="_blank" rel="noopener">体系专员<span class="new">新</span></a><div class="co">浙能船舶重工(苏州)有限公司 · 苏州 张家港<span class="pay">7000-8000元</span></div><div class="tags"><span class="tag ind">军工航天</span><span class="tag">1-3年</span><span class="tag">大专</span><span class="tag">环境管理体系</span><span class="tag">船舶/航空/航天/军工</span></div><div class="why"><span>· 体系岗，方向对口</span><span>· 苏州，外地</span></div></div></div><div class="colR"><div class="addr"><b>工作地址</b>　江苏省苏州市张家港市金港街道久盛重工</div><div class="block"><div class="k">岗位职责</div><div class="txt">1、根据年度公司安全管理制度修订计划，进行公司安全生产、消防、交通管理制度，组织编制修订、完善事故应急救援预案、风险辨识分级管控清单，监督各级人员安全责任制的落实； 2、监督和检查现场安全环境工作的质量和进度，及时发现和解决问题； 3、协助主管开展安全、环保培训和应急预案工作； 4、协助主管开展公司重要安全、环境因素识别分析； 5、持续完善公司安全标准化、体系建设工作； 6、负责对接公司的日常防疫、环保工作； 7、对接上级公司和政府部门各类应急、环保平台信息数据申报工作； 8、完成领导交办的其他工作。 1、大专及以上学历; 2、1年及以上体系运行管理相关工作经验; 3、熟悉安全、环保法律法规要求; 4、具有较强的责任心和工作规划执行能力; 5、具有良好的协调能力和沟通表达能力，性格开朗，充满正能量; 6、具有良好的文案撰写能力，能熟练运用、EXCEL、WORD等工具软件。</div></div><button class="more">展开全文</button></div></div>
 <div class="job" data-home="0" data-new="1" data-city="杭州" data-ind="军工航天" data-hay="体系专员 浙江蓝箭防务科技有限公司 杭州 军工航天  "><div class="colL"><div class="ring" style="--p:62"><i>62</i></div><div class="lbody"><a class="t" href="https://m.zhaopin.com/jobs/CCL1459463320J40891075907.htm" target="_blank" rel="noopener">体系专员<span class="new">新</span></a><div class="co">浙江蓝箭防务科技有限公司 · 杭州 萧山<span class="pay">6000-8000元</span></div><div class="tags"><span class="tag ind">军工航天</span><span class="tag">1-3年</span><span class="tag">大专</span><span class="tag">航空航天质量管理体系</span></div><div class="why"><span>· 体系岗，方向对口</span><span>· 杭州，外地</span></div></div></div><div class="colR"><div class="addr"><b>工作地址</b>　杭州 萧山</div><div class="nodetail">暂无详细描述，点标题看原页面</div></div></div>
-<div class="job" data-home="0" data-new="1" data-city="苏州" data-ind="其他行业" data-hay="品质体系工程师 京东方 苏州 其他行业 1.体系相关文件的发行与回收
-2.第二方及第三方审核对应
-3.厂内流程梳理，流程异常问题检讨
-4.品质数据收据，专业报告撰写 教育程度:本科
-工作经历:
-1.至少2年以上品质体系管理工作经验
-2.有消费类电子行业体系管理经验者优先
-3.有ISO9001，ISO14001体系搭建及应审、维护经验者优先。
-所需专业: 理工类专业
-其他要求:能适应一定程度加"><div class="colL"><div class="ring" style="--p:62"><i>62</i></div><div class="lbody"><a class="t" href="https://boe.zhiye.com/social/detail?jobAdId=880030330" target="_blank" rel="noopener">品质体系工程师<span class="new">新</span></a><div class="co">京东方 · 江苏省·苏州市·吴江区<span class="pay">面议</span></div><div class="tags"><span class="tag ind">其他行业</span><span class="tag src">京东方官网</span><span class="tag">本科及以上</span></div><div class="why"><span>· 体系工程师，完全对口</span><span>· 苏州，外地</span></div></div></div><div class="colR"><div class="addr"><b>工作地址</b>　江苏省·苏州市·吴江区</div><div class="block"><div class="k">岗位职责</div><div class="txt">1.体系相关文件的发行与回收
-2.第二方及第三方审核对应
-3.厂内流程梳理，流程异常问题检讨
-4.品质数据收据，专业报告撰写</div></div><div class="block"><div class="k">任职要求</div><div class="txt">教育程度:本科
-工作经历:
-1.至少2年以上品质体系管理工作经验
-2.有消费类电子行业体系管理经验者优先
-3.有ISO9001，ISO14001体系搭建及应审、维护经验者优先。
-所需专业: 理工类专业
-其他要求:能适应一定程度加班
+<div class="job" data-home="0" data-new="1" data-city="苏州" data-ind="其他行业" data-hay="品质体系工程师 京东方 苏州 其他行业 1.体系相关文件的发行与回收
+2.第二方及第三方审核对应
+3.厂内流程梳理，流程异常问题检讨
+4.品质数据收据，专业报告撰写 教育程度:本科
+工作经历:
+1.至少2年以上品质体系管理工作经验
+2.有消费类电子行业体系管理经验者优先
+3.有ISO9001，ISO14001体系搭建及应审、维护经验者优先。
+所需专业: 理工类专业
+其他要求:能适应一定程度加"><div class="colL"><div class="ring" style="--p:62"><i>62</i></div><div class="lbody"><a class="t" href="https://boe.zhiye.com/social/detail?jobAdId=880030330" target="_blank" rel="noopener">品质体系工程师<span class="new">新</span></a><div class="co">京东方 · 江苏省·苏州市·吴江区<span class="pay">面议</span></div><div class="tags"><span class="tag ind">其他行业</span><span class="tag src">京东方官网</span><span class="tag">本科及以上</span></div><div class="why"><span>· 体系工程师，完全对口</span><span>· 苏州，外地</span></div></div></div><div class="colR"><div class="addr"><b>工作地址</b>　江苏省·苏州市·吴江区</div><div class="block"><div class="k">岗位职责</div><div class="txt">1.体系相关文件的发行与回收
+2.第二方及第三方审核对应
+3.厂内流程梳理，流程异常问题检讨
+4.品质数据收据，专业报告撰写</div></div><div class="block"><div class="k">任职要求</div><div class="txt">教育程度:本科
+工作经历:
+1.至少2年以上品质体系管理工作经验
+2.有消费类电子行业体系管理经验者优先
+3.有ISO9001，ISO14001体系搭建及应审、维护经验者优先。
+所需专业: 理工类专业
+其他要求:能适应一定程度加班
 语言要求:CET-6</div></div><button class="more">展开全文</button></div></div>
 <div class="job" data-home="0" data-new="1" data-city="苏州" data-ind="材料化工" data-hay="QA高级主管（16949体系方向） 旭川化学(苏州)有限公司 苏州 材料化工  "><div class="colL"><div class="ring" style="--p:61"><i>61</i></div><div class="lbody"><a class="t" href="https://m.zhaopin.com/jobs/CC299022410J40864019614.htm" target="_blank" rel="noopener">QA高级主管（16949体系方向）<span class="new">新</span></a><div class="co">旭川化学(苏州)有限公司 · 苏州 太仓<span class="pay">8000-13000元</span></div><div class="tags"><span class="tag ind">材料化工</span><span class="tag">5-10年</span><span class="tag">本科</span><span class="tag">2 天未见</span></div><div class="why"><span>· 体系岗，方向对口</span><span>· 苏州，外地</span></div></div></div><div class="colR"><div class="addr"><b>工作地址</b>　苏州 太仓</div><div class="nodetail">暂无详细描述，点标题看原页面</div></div></div>
 <div class="job" data-home="0" data-new="1" data-city="嘉兴" data-ind="检测认证" data-hay="体系辅导员 浙江知源认证检测有限公司 嘉兴 检测认证  "><div class="colL"><div class="ring" style="--p:61"><i>61</i></div><div class="lbody"><a class="t" href="https://m.zhaopin.com/jobs/CCL1525239410J40894106107.htm" target="_blank" rel="noopener">体系辅导员<span class="new">新</span></a><div class="co">浙江知源认证检测有限公司 · 嘉兴 嘉善县<span class="pay">5000-10000元</span></div><div class="tags"><span class="tag ind">检测认证</span><span class="tag">经验不限</span><span class="tag">大专</span><span class="tag">环境管理体系</span><span class="tag">ISO认证</span><span class="tag">ROHS认证</span></div><div class="why"><span>· 体系岗，方向对口</span><span>· 嘉兴，外地</span></div></div></div><div class="colR"><div class="addr"><b>工作地址</b>　嘉兴 嘉善县</div><div class="nodetail">暂无详细描述，点标题看原页面</div></div></div>
 <div class="job" data-home="0" data-new="1" data-city="上海" data-ind="检测认证" data-hay="质量体系专员 谱尼测试 上海 检测认证  "><div class="colL"><div class="ring" style="--p:61"><i>61</i></div><div class="lbody"><a class="t" href="https://m.zhaopin.com/jobs/CC120808410J40904065508.htm" target="_blank" rel="noopener">质量体系专员<span class="new">新</span></a><div class="co">谱尼测试 · 上海 松江<span class="pay">7000-10000元</span></div><div class="tags"><span class="tag ind">检测认证</span><span class="tag">经验不限</span><span class="tag">本科</span><span class="tag">食品安全管理体系</span><span class="tag">环境管理体系</span></div><div class="why"><span>· 体系岗，方向对口</span><span>· 上海，外地</span></div></div></div><div class="colR"><div class="addr"><b>工作地址</b>　上海 松江</div><div class="nodetail">暂无详细描述，点标题看原页面</div></div></div>
 <div class="job" data-home="0" data-new="1" data-city="西安" data-ind="军工航天" data-hay="体系建设工程师 西安鑫航人才服务有限公司 西安 军工航天  "><div class="colL"><div class="ring" style="--p:61"><i>61</i></div><div class="lbody"><a class="t" href="https://m.zhaopin.com/jobs/CC358838810J40805383106.htm" target="_blank" rel="noopener">体系建设工程师<span class="new">新</span></a><div class="co">西安鑫航人才服务有限公司 · 西安 雁塔<span class="pay">5000-7000元</span></div><div class="tags"><span class="tag ind">军工航天</span><span class="tag">1-3年</span><span class="tag">本科</span><span class="tag">航空航天质量管理体系</span></div><div class="why"><span>· 体系工程师，完全对口</span><span>· 西安，外地</span></div></div></div><div class="colR"><div class="addr"><b>工作地址</b>　西安 雁塔</div><div class="nodetail">暂无详细描述，点标题看原页面</div></div></div>
 <div class="job" data-home="0" data-new="1" data-city="合肥" data-ind="医疗器械" data-hay="体系专员 合肥特丽洁卫生材料有限公司 合肥 医疗器械  "><div class="colL"><div class="ring" style="--p:61"><i>61</i></div><div class="lbody"><a class="t" href="https://m.zhaopin.com/jobs/CC198412320J40949038312.htm" target="_blank" rel="noopener">体系专员<span class="new">新</span></a><div class="co">合肥特丽洁卫生材料有限公司 · 合肥 肥东<span class="pay">4000-5000元</span></div><div class="tags"><span class="tag ind">医疗器械</span><span class="tag">1-3年</span><span class="tag">大专</span><span class="tag">环境管理体系</span><span class="tag">ISO认证</span></div><div class="why"><span>· 体系岗，方向对口</span><span>· 合肥，外地</span></div></div></div><div class="colR"><div class="addr"><b>工作地址</b>　合肥 肥东</div><div class="nodetail">暂无详细描述，点标题看原页面</div></div></div>
-<div class="job" data-home="1" data-new="1" data-city="成都" data-ind="机械装备" data-hay="品质技术岗 京东方 成都 机械装备 （1）负责过程品质管理体系完善、标准化，持续提升产品过程品质；
-（2）负责新产线、新设备认证，确保产线、设备满足量产需求；
-（3）负责产线Process Audit、ESD、P/T、SPC管理及改善推进，确保人、机、料、法、环、测等方面 教育程度:大学本科
-工作经历:
-（1）统招大学本科及以上学历，机械、电子、统计、自动化、物理化学、光电信息等相关专业；
-（2）具有4年及以上过程品质管理或PIE相关工作经验，有半导体或显示行业经验优先；
-（3）熟练掌握基础质量管理知"><div class="colL"><div class="ring" style="--p:61"><i>61</i></div><div class="lbody"><a class="t" href="https://boe.zhiye.com/social/detail?jobAdId=880075882" target="_blank" rel="noopener">品质技术岗<span class="new">新</span></a><div class="co">京东方 · 四川省·成都市·双流区<span class="pay">10K-15K 元/月</span></div><div class="tags"><span class="tag ind">机械装备</span><span class="tag src">京东方官网</span><span class="tag">本科及以上</span></div><div class="why"><span>· 非体系主岗</span><span>· 成都远郊，通勤约 1 小时</span></div></div></div><div class="colR"><div class="addr"><b>工作地址</b>　四川省·成都市·双流区</div><div class="block"><div class="k">岗位职责</div><div class="txt">（1）负责过程品质管理体系完善、标准化，持续提升产品过程品质；
-（2）负责新产线、新设备认证，确保产线、设备满足量产需求；
-（3）负责产线Process Audit、ESD、P/T、SPC管理及改善推进，确保人、机、料、法、环、测等方面满足生产要求；
-（4）产线异发通、过程品质事故及异常Lot管理，推动各类异常高效闭环改善；
-（5）工艺变更可行性审核及变更实施情况跟踪。</div></div><div class="block"><div class="k">任职要求</div><div class="txt">教育程度:大学本科
-工作经历:
-（1）统招大学本科及以上学历，机械、电子、统计、自动化、物理化学、光电信息等相关专业；
-（2）具有4年及以上过程品质管理或PIE相关工作经验，有半导体或显示行业经验优先；
-（3）熟练掌握基础质量管理知识，具有良好项目组织及推动能力；
-（4）思维逻辑清晰，良好的表达沟通能力，责任心强，需具有较强的问题解决推动力；
-（5）具备较好的英语写作与沟通能力，熟练使用office办公软件；
-（6）富有创新意识，动手能力强，有团队合作精神。
-所需专业:安全科学与工程类,自动化类,工业工程类,物理学类,统计学类,数学类,力学类,化学类,材料类,电气类,电子信息类,能源动力类,环境科学与工程类,机械类,计算机类,交通运输类,仪器类,管理科学与工程类
-其他要求:null
+<div class="job" data-home="1" data-new="1" data-city="成都" data-ind="机械装备" data-hay="品质技术岗 京东方 成都 机械装备 （1）负责过程品质管理体系完善、标准化，持续提升产品过程品质；
+（2）负责新产线、新设备认证，确保产线、设备满足量产需求；
+（3）负责产线Process Audit、ESD、P/T、SPC管理及改善推进，确保人、机、料、法、环、测等方面 教育程度:大学本科
+工作经历:
+（1）统招大学本科及以上学历，机械、电子、统计、自动化、物理化学、光电信息等相关专业；
+（2）具有4年及以上过程品质管理或PIE相关工作经验，有半导体或显示行业经验优先；
+（3）熟练掌握基础质量管理知"><div class="colL"><div class="ring" style="--p:61"><i>61</i></div><div class="lbody"><a class="t" href="https://boe.zhiye.com/social/detail?jobAdId=880075882" target="_blank" rel="noopener">品质技术岗<span class="new">新</span></a><div class="co">京东方 · 四川省·成都市·双流区<span class="pay">10K-15K 元/月</span></div><div class="tags"><span class="tag ind">机械装备</span><span class="tag src">京东方官网</span><span class="tag">本科及以上</span></div><div class="why"><span>· 非体系主岗</span><span>· 成都远郊，通勤约 1 小时</span></div></div></div><div class="colR"><div class="addr"><b>工作地址</b>　四川省·成都市·双流区</div><div class="block"><div class="k">岗位职责</div><div class="txt">（1）负责过程品质管理体系完善、标准化，持续提升产品过程品质；
+（2）负责新产线、新设备认证，确保产线、设备满足量产需求；
+（3）负责产线Process Audit、ESD、P/T、SPC管理及改善推进，确保人、机、料、法、环、测等方面满足生产要求；
+（4）产线异发通、过程品质事故及异常Lot管理，推动各类异常高效闭环改善；
+（5）工艺变更可行性审核及变更实施情况跟踪。</div></div><div class="block"><div class="k">任职要求</div><div class="txt">教育程度:大学本科
+工作经历:
+（1）统招大学本科及以上学历，机械、电子、统计、自动化、物理化学、光电信息等相关专业；
+（2）具有4年及以上过程品质管理或PIE相关工作经验，有半导体或显示行业经验优先；
+（3）熟练掌握基础质量管理知识，具有良好项目组织及推动能力；
+（4）思维逻辑清晰，良好的表达沟通能力，责任心强，需具有较强的问题解决推动力；
+（5）具备较好的英语写作与沟通能力，熟练使用office办公软件；
+（6）富有创新意识，动手能力强，有团队合作精神。
+所需专业:安全科学与工程类,自动化类,工业工程类,物理学类,统计学类,数学类,力学类,化学类,材料类,电气类,电子信息类,能源动力类,环境科学与工程类,机械类,计算机类,交通运输类,仪器类,管理科学与工程类
+其他要求:null
 语言要求:英语四级</div></div><button class="more">展开全文</button></div></div>
 <div class="job" data-home="0" data-new="1" data-city="全国" data-ind="新能源" data-hay="户用技术质量工程师 爱旭 全国 新能源 1、负责向代理商提供技术质量支持与服务。选址、勘察、设计、备货、施工、并网全流程技术指导。
 2、负责辖区内电站安装过程中的质量安全监管；电站的巡检、故障隐患排查；制定需整改电站的解决方案并跟踪落实。
@@ -1323,21 +1353,21 @@ ISO22000，HACCP
 所需专业:化学类,自动化类,数学类,统计学类,物理学类,工业工程类,管理科学与工程类,安全科学与工程类,仪器类,交通运输类,计算机类,机械类,环境科学与工程类,能源动力类,电子信息类,电气类,材料类,力学类
 其他要求:null
 语言要求:具备一定的英语听说读写口语能力。</div></div><button class="more">展开全文</button></div></div>
-<div class="job" data-home="0" data-new="1" data-city="合肥" data-ind="机械装备" data-hay="品质技术岗 京东方 合肥 机械装备 1. 新品尺寸测试监控方案检讨，包括MCO Review、MSA评估、制定MTD、Build尺寸监控，对接客户MPE Team，NG项目分析改善优化；
-2. 新品过程Audit内容制定：包括设备参数管理，文件受控，SPC管控，SOP遵循， 教育程度:大学本科
-工作经历:
-1. 机械、电子电路、物理学、材料学及理工类相关专业本科及以上学历；
-2. 熟悉LCD生产流程工艺，2年及以上显示行业品质管理相关工作经验；
-3. 熟练掌握APQP/FMEA/SPC/MSA/8D/D"><div class="colL"><div class="ring" style="--p:47"><i>47</i></div><div class="lbody"><a class="t" href="https://boe.zhiye.com/social/detail?jobAdId=880081051" target="_blank" rel="noopener">品质技术岗<span class="new">新</span></a><div class="co">京东方 · 安徽省·合肥市<span class="pay">10K-15K 元/月</span></div><div class="tags"><span class="tag ind">机械装备</span><span class="tag src">京东方官网</span><span class="tag">本科及以上</span></div><div class="why"><span>· 非体系主岗</span><span>· 合肥，外地</span></div></div></div><div class="colR"><div class="addr"><b>工作地址</b>　安徽省·合肥市</div><div class="block"><div class="k">岗位职责</div><div class="txt">1. 新品尺寸测试监控方案检讨，包括MCO Review、MSA评估、制定MTD、Build尺寸监控，对接客户MPE Team，NG项目分析改善优化；
-2. 新品过程Audit内容制定：包括设备参数管理，文件受控，SPC管控，SOP遵循，Issue措施专项稽核等，对接客户MPE/SQE Team，输出audit report，稽核问题点持续推动改善；
-3. 新品出货品质管控，包括拉通客户SQE规格释放、对标IQC和出货ERS、厂内和FATP Issue拉通改善。</div></div><div class="block"><div class="k">任职要求</div><div class="txt">教育程度:大学本科
-工作经历:
-1. 机械、电子电路、物理学、材料学及理工类相关专业本科及以上学历；
-2. 熟悉LCD生产流程工艺，2年及以上显示行业品质管理相关工作经验；
-3. 熟练掌握APQP/FMEA/SPC/MSA/8D/DOE等工具的运用；
-4. 英语听说读写能力强，能与海外客户进行英语会议，编写英文报告。
-所需专业:机械、电子电路、物理学、材料学及理工类相关专业
-其他要求:null
+<div class="job" data-home="0" data-new="1" data-city="合肥" data-ind="机械装备" data-hay="品质技术岗 京东方 合肥 机械装备 1. 新品尺寸测试监控方案检讨，包括MCO Review、MSA评估、制定MTD、Build尺寸监控，对接客户MPE Team，NG项目分析改善优化；
+2. 新品过程Audit内容制定：包括设备参数管理，文件受控，SPC管控，SOP遵循， 教育程度:大学本科
+工作经历:
+1. 机械、电子电路、物理学、材料学及理工类相关专业本科及以上学历；
+2. 熟悉LCD生产流程工艺，2年及以上显示行业品质管理相关工作经验；
+3. 熟练掌握APQP/FMEA/SPC/MSA/8D/D"><div class="colL"><div class="ring" style="--p:47"><i>47</i></div><div class="lbody"><a class="t" href="https://boe.zhiye.com/social/detail?jobAdId=880081051" target="_blank" rel="noopener">品质技术岗<span class="new">新</span></a><div class="co">京东方 · 安徽省·合肥市<span class="pay">10K-15K 元/月</span></div><div class="tags"><span class="tag ind">机械装备</span><span class="tag src">京东方官网</span><span class="tag">本科及以上</span></div><div class="why"><span>· 非体系主岗</span><span>· 合肥，外地</span></div></div></div><div class="colR"><div class="addr"><b>工作地址</b>　安徽省·合肥市</div><div class="block"><div class="k">岗位职责</div><div class="txt">1. 新品尺寸测试监控方案检讨，包括MCO Review、MSA评估、制定MTD、Build尺寸监控，对接客户MPE Team，NG项目分析改善优化；
+2. 新品过程Audit内容制定：包括设备参数管理，文件受控，SPC管控，SOP遵循，Issue措施专项稽核等，对接客户MPE/SQE Team，输出audit report，稽核问题点持续推动改善；
+3. 新品出货品质管控，包括拉通客户SQE规格释放、对标IQC和出货ERS、厂内和FATP Issue拉通改善。</div></div><div class="block"><div class="k">任职要求</div><div class="txt">教育程度:大学本科
+工作经历:
+1. 机械、电子电路、物理学、材料学及理工类相关专业本科及以上学历；
+2. 熟悉LCD生产流程工艺，2年及以上显示行业品质管理相关工作经验；
+3. 熟练掌握APQP/FMEA/SPC/MSA/8D/DOE等工具的运用；
+4. 英语听说读写能力强，能与海外客户进行英语会议，编写英文报告。
+所需专业:机械、电子电路、物理学、材料学及理工类相关专业
+其他要求:null
 语言要求:英语听说读写能力强，能与海外客户进行英语会议，编写英文报告。</div></div><button class="more">展开全文</button></div></div>
 <div class="job" data-home="0" data-new="1" data-city="常州" data-ind="材料化工" data-hay="品质巡检 爱旭 常州 材料化工 1、产线各岗位操作规范的监督确认:
 2、检查工艺文件是否可靠，是否及时更换或执行； 
@@ -1585,30 +1615,30 @@ ISO22000，HACCP
 所需专业:管理科学与工程类,环境科学与工程类,机械类,计算机类,交通运输类,力学类,仪器类,自动化类,化学类,数学类,统计学类,物理学类,工业工程类,安全科学与工程类,材料类,电气类,电子信息类,能源动力类
 其他要求:null
 语言要求:大学英语四级，英语读写熟练</div></div><button class="more">展开全文</button></div></div>
-<div class="job" data-home="0" data-new="1" data-city="昆明" data-ind="检测认证" data-hay="品质CQ工程师 京东方 昆明 检测认证 CS:
-（1）统筹客户CS业务，实施客户品质对应策略； 
-（2）提升客户端品质，快速解决客户问题，满足客户需求，达成客户满意； 
-（3）传递客户声音（VOC），横向推进现地工厂品质改善，预防客户端重大Issue发生，达成客户品质目标； 教育程度:本科
-工作经历:
-同行业相关岗位工作两年以上
-所需专业: 理工相关专业
-其他要求:无
-语言要求:无"><div class="colL"><div class="ring" style="--p:42"><i>42</i></div><div class="lbody"><a class="t" href="https://boe.zhiye.com/social/detail?jobAdId=880026409" target="_blank" rel="noopener">品质CQ工程师<span class="new">新</span></a><div class="co">京东方 · 云南省·昆明市·官渡区<span class="pay">面议</span></div><div class="tags"><span class="tag ind">检测认证</span><span class="tag src">京东方官网</span><span class="tag">本科</span></div><div class="why"><span>· 非体系主岗</span><span>· 昆明，外地</span></div></div></div><div class="colR"><div class="addr"><b>工作地址</b>　云南省·昆明市·官渡区</div><div class="block"><div class="k">岗位职责</div><div class="txt">CS:
-（1）统筹客户CS业务，实施客户品质对应策略； 
-（2）提升客户端品质，快速解决客户问题，满足客户需求，达成客户满意； 
-（3）传递客户声音（VOC），横向推进现地工厂品质改善，预防客户端重大Issue发生，达成客户品质目标； 
-（4）顺利完成ECN客户认证，确保认证周期； 
-（5）维护客户关系，提升信用度，保证CS业务顺利进行。 
-
-QC:
-（1）监控PCN，评价PCN的有效性和适宜性；
-（2）管理异常发生通报书，确认原因及改善对策，跟进改善对策的有效性；
-（3）监督检查EDC &amp; SPC Plan的实施情况；
-（4）按项目别进行CTQ check ，对不合格事项发送NCR，跟进改善对策的有效性。</div></div><div class="block"><div class="k">任职要求</div><div class="txt">教育程度:本科
-工作经历:
-同行业相关岗位工作两年以上
-所需专业: 理工相关专业
-其他要求:无
+<div class="job" data-home="0" data-new="1" data-city="昆明" data-ind="检测认证" data-hay="品质CQ工程师 京东方 昆明 检测认证 CS:
+（1）统筹客户CS业务，实施客户品质对应策略； 
+（2）提升客户端品质，快速解决客户问题，满足客户需求，达成客户满意； 
+（3）传递客户声音（VOC），横向推进现地工厂品质改善，预防客户端重大Issue发生，达成客户品质目标； 教育程度:本科
+工作经历:
+同行业相关岗位工作两年以上
+所需专业: 理工相关专业
+其他要求:无
+语言要求:无"><div class="colL"><div class="ring" style="--p:42"><i>42</i></div><div class="lbody"><a class="t" href="https://boe.zhiye.com/social/detail?jobAdId=880026409" target="_blank" rel="noopener">品质CQ工程师<span class="new">新</span></a><div class="co">京东方 · 云南省·昆明市·官渡区<span class="pay">面议</span></div><div class="tags"><span class="tag ind">检测认证</span><span class="tag src">京东方官网</span><span class="tag">本科</span></div><div class="why"><span>· 非体系主岗</span><span>· 昆明，外地</span></div></div></div><div class="colR"><div class="addr"><b>工作地址</b>　云南省·昆明市·官渡区</div><div class="block"><div class="k">岗位职责</div><div class="txt">CS:
+（1）统筹客户CS业务，实施客户品质对应策略； 
+（2）提升客户端品质，快速解决客户问题，满足客户需求，达成客户满意； 
+（3）传递客户声音（VOC），横向推进现地工厂品质改善，预防客户端重大Issue发生，达成客户品质目标； 
+（4）顺利完成ECN客户认证，确保认证周期； 
+（5）维护客户关系，提升信用度，保证CS业务顺利进行。 
+
+QC:
+（1）监控PCN，评价PCN的有效性和适宜性；
+（2）管理异常发生通报书，确认原因及改善对策，跟进改善对策的有效性；
+（3）监督检查EDC &amp; SPC Plan的实施情况；
+（4）按项目别进行CTQ check ，对不合格事项发送NCR，跟进改善对策的有效性。</div></div><div class="block"><div class="k">任职要求</div><div class="txt">教育程度:本科
+工作经历:
+同行业相关岗位工作两年以上
+所需专业: 理工相关专业
+其他要求:无
 语言要求:无</div></div><button class="more">展开全文</button></div></div>
 <div class="job" data-home="0" data-new="1" data-city="西安" data-ind="检测认证" data-hay="质量管理员 西安航峰检测技术有限公司 西安 检测认证  "><div class="colL"><div class="ring" style="--p:41"><i>41</i></div><div class="lbody"><a class="t" href="https://m.zhaopin.com/jobs/CCL1288921360J40911009909.htm" target="_blank" rel="noopener">质量管理员<span class="new">新</span></a><div class="co">西安航峰检测技术有限公司 · 西安 鄠邑<span class="pay">6000-7000元</span></div><div class="tags"><span class="tag ind">检测认证</span><span class="tag">1-3年</span><span class="tag">本科</span><span class="tag">CNAS认证</span><span class="tag">GJB认证</span><span class="tag">国军标质量管理体系</span><span class="tag">2 天未见</span></div><div class="why"><span>· 质量岗，体系能力可迁移；需补 GJB、国军标</span><span>· 西安，外地</span></div></div></div><div class="colR"><div class="addr"><b>工作地址</b>　西安 鄠邑</div><div class="nodetail">暂无详细描述，点标题看原页面</div></div></div></div>
 
@@ -1682,6 +1712,14 @@ if (rs) rs.addEventListener('click', function () {
   document.querySelectorAll('.chip').forEach(function (x) { x.classList.remove('on'); });
   document.querySelectorAll('.chip[data-region="all"], .chip[data-ind="all"]').forEach(function (x) { x.classList.add('on'); });
   apply();
+});
+var rb = document.getElementById('refreshBtn');
+if (rb) rb.addEventListener('click', function () {
+  window.open('https://github.com/pczzzz/news-daily/actions/workflows/jobs.yml', '_blank');
+  rb.classList.add('loading');
+  var h = document.getElementById('refreshHint');
+  h.innerHTML = '已打开更新入口：点右侧 <b>Run workflow</b>，等它跑完（约 3 分钟）本页会自动刷新。';
+  setTimeout(function () { location.reload(); }, 200000);
 });
 document.addEventListener('click', function (e) {
   if (e.target.classList.contains('more')) {

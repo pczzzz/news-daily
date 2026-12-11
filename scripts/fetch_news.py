@@ -615,16 +615,29 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     .mask.show {{ display:block; position:fixed; inset:0; background:rgba(0,0,0,.38); z-index:70; }}
     h1 {{ font-size:22px; }}
   }}
+.switchbar{{position:fixed;top:14px;right:18px;z-index:90;display:flex;gap:4px;
+  background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;
+  box-shadow:0 8px 26px rgba(0,0,0,.10)}}
+.switchbar a{{display:flex;align-items:center;gap:7px;padding:9px 17px;border-radius:999px;
+  text-decoration:none;color:var(--muted);font-size:14.5px;font-weight:600;transition:.16s;white-space:nowrap}}
+.switchbar a svg{{width:19px;height:19px;flex:0 0 19px}}
+.switchbar a:hover{{color:var(--fg);background:var(--soft)}}
+.switchbar a.cur{{background:var(--accent);color:#fff;box-shadow:0 3px 12px rgba(29,78,216,.28)}}
+@media (max-width:640px){{.switchbar{{top:auto;bottom:16px;right:50%;transform:translateX(50%);z-index:95}}}}
 </style>
 </head>
 <body>
+<div class="switchbar">
+  <a class="cur" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13a2 2 0 0 1 2 2v12H6a2 2 0 0 1-2-2V5z"/><path d="M19 9h1a1 1 0 0 1 1 1v7a2 2 0 0 1-2 2"/><path d="M8 9h6M8 13h6M8 17h4"/></svg>资讯日报</a>
+  <a href="jobs/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/></svg>岗位雷达</a>
+</div>
 <button class="nav-toggle" id="navToggle">☰ 板块导航</button>
 <div class="mask" id="mask"></div>
 <div class="layout">
 {nav}
 <main class="main">
 <h1>每日资讯日报 · {date_str}</h1>
-<div class="meta">{generated}　共 {total} 条 · {ok}/{all} 个源正常 · 中文为逐段直译　·　<a href="jobs/index.html" style="color:var(--accent);text-decoration:none">岗位雷达 →</a></div>
+<div class="meta">{generated}　共 {total} 条 · {ok}/{all} 个源正常 · 中文为逐段直译</div>
 {body}
 </main>
 </div>
