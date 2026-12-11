@@ -78,9 +78,17 @@ def split_fields(text: str) -> dict:
 
 
 def fetch_city(page, url: str) -> list[dict]:
-    page.goto(url, timeout=30000, wait_until="domcontentloaded")
-    page.wait_for_timeout(5000)
-    return page.evaluate(EXTRACT_JS)
+    resp = page.goto(url, timeout=30000, wait_until="domcontentloaded")
+    page.wait_for_timeout(6000)
+    cards = page.evaluate(EXTRACT_JS)
+    if not cards:
+        status = resp.status if resp else "?"
+        try:
+            head = page.content()[:200].replace("\n", " ")
+        except Exception:  # noqa: BLE001
+            head = ""
+        print("    [空] status=%s title=%r %s" % (status, page.title()[:30], head))
+    return cards
 
 
 def main() -> int:
@@ -183,8 +191,21 @@ def main() -> int:
         prev["last_seen"] = prev.get("last_seen", today)
         items[jid] = prev
 
+    # 全部失败：保留上次成功的数据与统计，只记失败时间，避免页面显示 0/24
+    if not ok_cities and old and DATA_PATH.exists():
+        try:
+            keep = json.loads(DATA_PATH.read_text(encoding="utf-8"))
+            keep["last_attempt"] = now_cn.strftime("%Y-%m-%d %H:%M")
+            keep["last_attempt_failed"] = True
+            DATA_PATH.write_text(json.dumps(keep, ensure_ascii=False, indent=1), encoding="utf-8")
+            print("本次全部城市抓取失败，已保留上次数据；失败时间已记录")
+            return 1
+        except Exception as e:  # noqa: BLE001
+            print("保留旧数据失败：%s" % e)
+
     payload = {
         "updated": now_cn.strftime("%Y-%m-%d %H:%M"),
+        "last_attempt_failed": False,
         "updated_date": today,
         "source": "智联招聘（移动端公开职位页）",
         "keyword": label,

@@ -197,6 +197,7 @@ h2 .h2cnt{font-size:12px;font-weight:500;color:var(--muted);background:var(--sof
       background:conic-gradient(var(--accent) calc(var(--p) * 1%), var(--soft) 0);position:relative}
 .ring i{position:absolute;inset:5px;background:var(--card);border-radius:50%;display:flex;
         align-items:center;justify-content:center;font-style:normal}
+.warn{background:var(--accent-soft);border:1px solid var(--accent);color:var(--accent);border-radius:10px;padding:10px 14px;font-size:13.5px;margin:-8px 0 20px}
 .empty{color:var(--muted);font-size:14px;padding:20px 0}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;
        margin-top:34px;font-size:14px;color:var(--muted);line-height:1.8}
@@ -218,6 +219,8 @@ h2 .h2cnt{font-size:12px;font-weight:500;color:var(--muted);background:var(--sof
   <h1>体系岗位雷达<span class="dot">.</span></h1>
   <div class="meta">更新于 __UPDATED__　·　抓取 __OKC__ 个城市（失败 __FAILC__）·　在库 __TOTAL__ 条
     　·　<a href="../index.html">← 回资讯日报</a></div>
+
+  __WARN__
 
   <div class="cards">
     <div class="stat s1"><b>__N_STRONG__</b><span>强匹配（≥__T1__ 分）</span></div>
@@ -318,7 +321,12 @@ def render(jobs, meta, tiers) -> str:
             )
     body = "\n".join(blocks) or '<div class="empty">今天没有抓到岗位，可能是数据源临时不可用，稍后会重试。</div>'
     n_home = sum(1 for j in jobs if j.get("home"))
+    warn = ""
+    if meta.get("last_attempt_failed"):
+        warn = ('<div class="warn">最近一次自动抓取没拿到数据（' + str(meta.get("last_attempt", ""))
+                + '），以下是 ' + str(meta.get("updated", "")) + ' 的存量岗位，下次会自动重试。</div>')
     return (TEMPLATE
+            .replace("__WARN__", warn)
             .replace("__UPDATED__", meta.get("updated", ""))
             .replace("__OKC__", str(meta.get("cities_ok", 0)))
             .replace("__FAILC__", str(meta.get("cities_fail", 0)))
@@ -353,6 +361,8 @@ def main() -> int:
         "updated_date": data.get("updated_date", date.today().isoformat()),
         "cities_ok": stats.get("cities_ok", 0),
         "cities_fail": stats.get("cities_fail", 0),
+        "last_attempt_failed": bool(data.get("last_attempt_failed")),
+        "last_attempt": data.get("last_attempt", ""),
     }
     html = render(jobs, meta, tiers)
     HTML_PATH.parent.mkdir(parents=True, exist_ok=True)
