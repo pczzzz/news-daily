@@ -48,10 +48,12 @@ jobs:
           done
 
       - name: 抓取岗位
+        id: fetch
         continue-on-error: true
         run: python scripts/jobs_fetch.py
 
       - name: 生成页面
+        if: steps.fetch.outcome == 'success'
         run: python scripts/jobs_build.py
 
       - name: 提交结果

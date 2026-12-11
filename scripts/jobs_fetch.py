@@ -191,17 +191,10 @@ def main() -> int:
         prev["last_seen"] = prev.get("last_seen", today)
         items[jid] = prev
 
-    # 全部失败：保留上次成功的数据与统计，只记失败时间，避免页面显示 0/24
-    if not ok_cities and old and DATA_PATH.exists():
-        try:
-            keep = json.loads(DATA_PATH.read_text(encoding="utf-8"))
-            keep["last_attempt"] = now_cn.strftime("%Y-%m-%d %H:%M")
-            keep["last_attempt_failed"] = True
-            DATA_PATH.write_text(json.dumps(keep, ensure_ascii=False, indent=1), encoding="utf-8")
-            print("本次全部城市抓取失败，已保留上次数据；失败时间已记录")
-            return 1
-        except Exception as e:  # noqa: BLE001
-            print("保留旧数据失败：%s" % e)
+    # 全部失败：不写文件、不动已有数据，避免把页面数据和统计写坏
+    if not ok_cities:
+        print("本次全部城市抓取失败，未改动任何文件")
+        return 1
 
     payload = {
         "updated": now_cn.strftime("%Y-%m-%d %H:%M"),
