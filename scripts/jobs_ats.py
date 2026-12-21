@@ -5,6 +5,7 @@
 """
 from __future__ import annotations
 
+import base64
 import json
 import re
 import urllib.request
@@ -12,6 +13,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import yaml
+from Crypto.Cipher import AES
+from Crypto.Util.Padding import unpad
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_PATH = ROOT / "docs" / "jobs" / "data.json"
@@ -138,6 +141,127 @@ def to_item(row: dict, name: str, host: str) -> dict | None:
     }
 
 
+# ---------------- Moka 招聘门户 ----------------
+MOKA_IV = "de7c21ed8d6f50fe"
+MOKA_KEYWORDS = ("质量", "体系", "品质", "审核", "认证", "QA", "QC", "QE", "SQE", "DQE", "CQE")
+
+
+def moka_post(base: str, org: str, site: int, kw: str, page: int, size: int) -> dict:
+    url = f"{base}/api/outer/ats-apply/website/jobs/v2"
+    limit = min(int(size), 50)  # Moka 限制 limit 最大 50
+    body = {"siteId": site, "orgId": org, "needStat": True, "locale": "zh-CN",
+            "offset": (page - 1) * limit, "limit": limit, "keyword": kw}
+    req = urllib.request.Request(
+        url, data=json.dumps(body).encode(),
+        headers={"Content-Type": "application/json", "User-Agent": "Mozilla/5.0",
+                 "Origin": base, "Referer": f"{base}/social-recruitment/{org}/{site}"})
+    d = json.load(urllib.request.urlopen(req, timeout=30))
+    if not d.get("necromancer"):
+        return d.get("data") or {}
+    key = d["necromancer"].encode()
+    ct = base64.b64decode(d["data"])
+    pt = unpad(AES.new(key, AES.MODE_CBC, MOKA_IV.encode()).decrypt(ct), 16)
+    return (json.loads(pt).get("data")) or {}
+
+
+def fetch_moka(org: str, site: int, base: str, page_size: int = 100,
+               max_pages: int = 40, workers: int = 6) -> list[dict]:
+    """小站全量抓后按标题过滤；大站按关键词查询再合并，避免拉几千条。"""
+    page_size = min(int(page_size), 50)
+    head = moka_post(base, org, site, "", 1, 1)
+    total = int((head.get("jobStats") or {}).get("total") or 0)
+    seen, rows = set(), []
+
+    def collect(kw: str):
+        first = moka_post(base, org, site, kw, 1, page_size)
+        jobs = list(first.get("jobs") or [])
+        t = int((first.get("jobStats") or {}).get("total") or len(jobs))
+        pages = min(max((t + page_size - 1) // page_size, 1), max_pages)
+        if pages > 1:
+            def one(p):
+                try:
+                    return list(moka_post(base, org, site, kw, p, page_size).get("jobs") or [])
+                except Exception:  # noqa: BLE001
+                    return []
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                for chunk in pool.map(one, range(2, pages + 1)):
+                    jobs.extend(chunk)
+        for j in jobs:
+            jid = j.get("id")
+            if jid and jid not in seen:
+                seen.add(jid)
+                rows.append(j)
+
+    if total <= 300:
+        collect("")
+    else:
+        for kw in MOKA_KEYWORDS:
+            try:
+                collect(kw)
+            except Exception:  # noqa: BLE001
+                continue
+    return rows
+
+
+def html_to_text(s: str) -> str:
+    if not s:
+        return ""
+    s = re.sub(r"<(br|/p|/div|/li)[^>]*>", "\n", s, flags=re.I)
+    s = re.sub(r"<[^>]+>", "", s)
+    s = (s.replace("&nbsp;", " ").replace("&amp;", "&")
+          .replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", '"'))
+    s = re.sub(r"[ \t]+", " ", s)
+    s = re.sub(r"\n\s*\n+", "\n", s)
+    return s.strip()
+
+
+def split_duty_req(text: str) -> tuple[str, str]:
+    m = re.search(r"(岗位要求|任职要求|任职资格|职位要求|应聘要求|招聘要求)", text)
+    if m:
+        return text[:m.start()].strip(), text[m.start():].strip()
+    return text.strip(), ""
+
+
+def to_item_moka(job: dict, name: str, org: str, site: int, base: str) -> dict | None:
+    title = (job.get("title") or "").strip()
+    if not title or not any(k in title for k in KEYWORDS):
+        return None
+    locs = job.get("locations") or []
+    loc0 = locs[0] if locs else {}
+    city_raw = (loc0.get("cityName") or "").strip()
+    prov = (loc0.get("provinceName") or "").strip()
+    city = city_raw[:-1] if city_raw.endswith("市") else city_raw
+    loc = f"{prov}·{city_raw}" if prov and city_raw else (city_raw or prov)
+    desc = html_to_text(job.get("jobDescription") or "")
+    duty, req = split_duty_req(desc)
+    jid = job.get("id")
+    return {
+        "id": f"moka-{org}-{jid}",
+        "title": re.sub(r"\s*\([A-Z]\d+\)\s*$", "", title),
+        "company": name,
+        "salary": "",
+        "salary_min": None,
+        "salary_max": None,
+        "exp": "",
+        "edu": "",
+        "tags": [],
+        "city": city,
+        "home": city in HOME_CITIES,
+        "addr": loc,
+        "addr_full": loc,
+        "industry": "",
+        "nature": "",
+        "size": "",
+        "url": f"{base}/social-recruitment/{org}/{site}#/job/{jid}",
+        "keyword": "企业官网",
+        "text": (title + " " + loc + " " + duty[:200]).replace("\n", " "),
+        "duty": duty,
+        "req": req,
+        "source": name,
+        "biz_ind": "",
+    }
+
+
 def main() -> int:
     cfg = yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8")) or {}
     ats_cfg = cfg.get("ats") or dict()
@@ -182,6 +306,38 @@ def main() -> int:
             it["missing_days"] = 0
             by_id[it["id"]] = it
         print(f"  {name}: 抓 {len(rows)} 个在招岗位，命中质量/体系 {n} 个")
+
+    # Moka 招聘门户（宁德时代 / 吉利 / 天合 / 晶科 / 阳光电源 等）
+    moka_cfg = cfg.get("moka") or dict()
+    moka_sites = moka_cfg.get("sites") or []
+    m_size = int(moka_cfg.get("page_size") or 100)
+    m_max = int(moka_cfg.get("max_pages") or 40)
+    m_workers = int(moka_cfg.get("workers") or 6)
+    for ms in moka_sites:
+        name, org, site_id = ms["name"], ms["org"], int(ms["site"])
+        base = ms.get("base") or "https://app.mokahr.com"
+        try:
+            rows = fetch_moka(org, site_id, base, m_size, m_max, m_workers)
+        except Exception as e:  # noqa: BLE001
+            print(f"  {name}(Moka) 接口失败：{type(e).__name__} {str(e)[:50]}")
+            continue
+        n = 0
+        for row in rows:
+            it = to_item_moka(row, name, org, site_id, base)
+            if not it:
+                continue
+            n += 1
+            matched += 1
+            old = by_id.get(it["id"])
+            if old:
+                it["first_seen"] = old.get("first_seen", data.get("updated_date", ""))
+            else:
+                it["first_seen"] = data.get("updated_date", "")
+                added += 1
+            it["last_seen"] = data.get("updated_date", "")
+            it["missing_days"] = 0
+            by_id[it["id"]] = it
+        print(f"  {name}(Moka): 抓 {len(rows)} 个在招岗位，命中质量/体系 {n} 个")
 
     data["items"] = sorted(by_id.values(), key=lambda x: x.get("last_seen", ""), reverse=True)
     data["sources"] = 2

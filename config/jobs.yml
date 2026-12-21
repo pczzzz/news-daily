@@ -107,20 +107,79 @@ ats:
       host: leapmotor
     - name: 长安汽车
       host: changan
+    - name: 赛力斯
+      host: sokon
+    - name: 北汽集团
+      host: baicgroup
     # 动力电池 / 新能源
     - name: 国轩高科
       host: gotion
     - name: 欣旺达
       host: sunwoda
-    # 汽车电子 / 工控
+    - name: 蜂巢能源
+      host: svolt
+    # 汽车电子 / 工控 / 动力
     - name: 汇川技术
       host: inovance
     - name: 京东方
       host: boe
-    # 光伏
+    - name: 潍柴动力
+      host: weichai
+    # 光伏 / 储能 / 逆变器
     - name: 爱旭
       host: aikosolar
     - name: 通威
       host: tongwei
     - name: 东方日升
       host: risen
+    - name: TCL中环
+      host: tjsemi
+    - name: 德业股份
+      host: deye
+    - name: 派能科技
+      host: pylontech
+    - name: 锦浪科技
+      host: ginlong
+    - name: 首航新能源
+      host: sofarsolar
+    - name: 昱能科技
+      host: apsystems
+
+# Moka 招聘门户（*.mokahr.com 或企业自定义域名）
+# 接口返回 AES 加密，需解密；org/site 从招聘页 URL 提取，base 为接口域名
+moka:
+  page_size: 50
+  max_pages: 40
+  workers: 6
+  sites:
+    # 动力电池 / 储能龙头
+    - name: 宁德时代
+      org: catlhr
+      site: 98098
+      base: https://talent.catl.com
+    - name: 海辰储能
+      org: hithium
+      site: 142605
+      base: https://app.mokahr.com
+    # 汽车整车
+    - name: 吉利汽车
+      org: geely
+      site: 96123
+      base: https://app.mokahr.com
+    # 光伏 / 逆变器龙头
+    - name: 天合光能
+      org: trinasolar
+      site: 98958
+      base: https://app.mokahr.com
+    - name: 晶科能源
+      org: jinkosolar
+      site: 75956
+      base: https://app.mokahr.com
+    - name: 阳光电源
+      org: sungrow
+      site: 94415
+      base: https://app.mokahr.com
+    - name: 禾迈股份
+      org: hoymiles
+      site: 70376
+      base: https://app.mokahr.com
