@@ -80,10 +80,19 @@ def blob_sha(data):
     return hashlib.sha1(head + data).hexdigest()
 
 
-def remote_file_sha(path, token):
-    r = api("GET", f"/repos/{REPO}/contents/{path}?ref={BRANCH}", token)
-    if r.status_code == 200:
-        return r.json().get("sha")
+def remote_file_sha(path, token, attempts=3):
+    """读远程文件 sha；网络抖动时重试，彻底失败返回 None（视为有变化，交给 push 重试）。"""
+    for i in range(attempts):
+        try:
+            r = api("GET", f"/repos/{REPO}/contents/{path}?ref={BRANCH}", token, timeout=30)
+            if r.status_code == 200:
+                return r.json().get("sha")
+            if r.status_code == 404:
+                return None
+        except Exception:  # noqa: BLE001
+            pass
+        if i < attempts - 1:
+            time.sleep(2 * (i + 1))
     return None
 
 
