@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import re
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import yaml
@@ -68,17 +69,31 @@ def post(host: str, payload: dict) -> dict:
     return json.load(urllib.request.urlopen(req, timeout=25))
 
 
-def fetch_site(name: str, host: str) -> list[dict]:
-    rows, page = [], 0
-    while page < 6:
-        body = dict(PAYLOAD)
-        body["PageIndex"] = page
-        d = post(host, body)
-        data = d.get("Data") or []
-        rows.extend(data)
-        if not data or len(rows) >= int(d.get("Count") or 0):
-            break
-        page += 1
+def fetch_site(name: str, host: str, page_size: int = 100,
+               max_pages: int = 40, workers: int = 8) -> list[dict]:
+    """先取首页拿总数，其余页并发抓取。"""
+    body = dict(PAYLOAD)
+    body["PageIndex"] = 0
+    body["PageSize"] = page_size
+    d = post(host, body)
+    rows = list(d.get("Data") or [])
+    total = int(d.get("Count") or len(rows))
+    pages = min(max((total + page_size - 1) // page_size, 1), max_pages)
+    if pages <= 1:
+        return rows
+
+    def one(page: int) -> list[dict]:
+        b = dict(PAYLOAD)
+        b["PageIndex"] = page
+        b["PageSize"] = page_size
+        try:
+            return list(post(host, b).get("Data") or [])
+        except Exception:  # noqa: BLE001
+            return []
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for chunk in pool.map(one, range(1, pages)):
+            rows.extend(chunk)
     return rows
 
 
@@ -125,7 +140,11 @@ def to_item(row: dict, name: str, host: str) -> dict | None:
 
 def main() -> int:
     cfg = yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8")) or {}
-    sites = (cfg.get("ats") or dict()).get("sites") or []
+    ats_cfg = cfg.get("ats") or dict()
+    sites = ats_cfg.get("sites") or []
+    page_size = int(ats_cfg.get("page_size") or 100)
+    max_pages = int(ats_cfg.get("max_pages") or 40)
+    workers = int(ats_cfg.get("workers") or 8)
     if not sites:
         print("config/jobs.yml 未配置 ats.sites，跳过")
         return 0
@@ -142,7 +161,7 @@ def main() -> int:
     for site in sites:
         name, host = site["name"], site["host"]
         try:
-            rows = fetch_site(name, host)
+            rows = fetch_site(name, host, page_size, max_pages, workers)
         except Exception as e:  # noqa: BLE001
             print(f"  {name} 接口失败：{type(e).__name__}")
             continue

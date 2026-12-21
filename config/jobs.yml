@@ -84,12 +84,35 @@ match:
 # 企业官网直招（北森招聘门户，接口公开可读）
 # 想加公司时，把招聘页域名前缀填到 host，例如 https://xxx.zhiye.com/ 就写 xxx
 ats:
+  # 北森 zhiye.com 招聘门户：官网直招，JD 完整（含职责与任职要求）
+  # 已探测有效：chery 奇瑞 3299 / leapmotor 零跑 800 / inovance 汇川 353 /
+  #   gotion 国轩 328 / boe 京东方 292 / changan 长安 174 / sunwoda 欣旺达 124 /
+  #   aikosolar 爱旭 68 / tongwei 通威 6 / risen 东方日升 4
+  page_size: 100
+  max_pages: 40
+  workers: 8
   sites:
-    - name: 通威
-      host: tongwei
+    # 汽车整车
+    - name: 奇瑞汽车
+      host: chery
+    - name: 零跑汽车
+      host: leapmotor
+    - name: 长安汽车
+      host: changan
+    # 动力电池 / 新能源
+    - name: 国轩高科
+      host: gotion
+    - name: 欣旺达
+      host: sunwoda
+    # 汽车电子 / 工控
+    - name: 汇川技术
+      host: inovance
     - name: 京东方
       host: boe
+    # 光伏
     - name: 爱旭
       host: aikosolar
+    - name: 通威
+      host: tongwei
     - name: 东方日升
       host: risen
